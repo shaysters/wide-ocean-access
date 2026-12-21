@@ -1,0 +1,7 @@
+<Project>
+  <!-- Keeps the building PC's folder names (and its user name) out of the released DLL. -->
+  <PropertyGroup>
+    <PathMap>$(MSBuildThisFileDirectory)=/wide-ocean-access/</PathMap>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+</Project>

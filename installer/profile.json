@@ -1,0 +1,9 @@
+{
+  "mode": "single-mod",
+  "mod": "wide-ocean-big-jacket-access",
+  "title": "Wide Ocean Big Jacket Access Installer",
+  "registries": [
+    "github:shaysters/wide-ocean-access"
+  ],
+  "lockRegistries": true
+}

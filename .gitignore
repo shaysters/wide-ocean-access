@@ -1,0 +1,8 @@
+bin/
+obj/
+.vs/
+*.user
+dist/
+*.zip
+_decompiled/
+dev-local/

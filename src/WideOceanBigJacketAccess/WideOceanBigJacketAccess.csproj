@@ -1,0 +1,69 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- Folder with "Wide Ocean Big Jacket.exe". Override with -p:GameDir="..." -->
+    <GameDir Condition="'$(GameDir)' == ''">C:\Program Files (x86)\Steam\steamapps\common\Wide Ocean Big Jacket\wide_ocean_big_jacket_20200730_win</GameDir>
+    <DemoDir Condition="'$(DemoDir)' == ''">C:\Program Files (x86)\Steam\steamapps\common\Wide Ocean Big Jacket Demo\wide_ocean_big_jacket_demo_win</DemoDir>
+    <Managed Condition="'$(Managed)' == ''">$(GameDir)\Wide Ocean Big Jacket_Data\Managed</Managed>
+    <PluginSub>BepInEx\plugins\WideOceanBigJacketAccess</PluginSub>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <!-- Unity 2019.4 (full game) and 2019.1 (demo), 64-bit Mono. One DLL serves both. -->
+    <TargetFramework>net472</TargetFramework>
+    <AssemblyName>WideOceanBigJacketAccess</AssemblyName>
+    <RootNamespace>WideOceanBigJacketAccess</RootNamespace>
+    <LangVersion>8.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <Version>1.0.0</Version>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <_FindDependencies>false</_FindDependencies>
+    <DebugType>none</DebugType>
+    <!-- The test driver (Dev\*.cs) lives only in the private dev repo. -->
+    <DevTools Condition="'$(DevTools)' == '' And Exists('Dev\TestDriver.cs')">true</DevTools>
+    <DefineConstants Condition="'$(DevTools)' == 'true'">$(DefineConstants);DEV_TOOLS</DefineConstants>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies.net472" Version="1.0.3" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="BepInEx" HintPath="$(GameDir)\BepInEx\core\BepInEx.dll" Private="false" />
+    <Reference Include="0Harmony" HintPath="$(GameDir)\BepInEx\core\0Harmony.dll" Private="false" />
+    <Reference Include="Assembly-CSharp" HintPath="$(Managed)\Assembly-CSharp.dll" Private="false" />
+    <Reference Include="netstandard" HintPath="$(Managed)\netstandard.dll" Private="false" />
+    <Reference Include="UnityEngine" HintPath="$(Managed)\UnityEngine.dll" Private="false" />
+    <Reference Include="UnityEngine.CoreModule" HintPath="$(Managed)\UnityEngine.CoreModule.dll" Private="false" />
+    <Reference Include="UnityEngine.PhysicsModule" HintPath="$(Managed)\UnityEngine.PhysicsModule.dll" Private="false" />
+    <Reference Include="UnityEngine.AudioModule" HintPath="$(Managed)\UnityEngine.AudioModule.dll" Private="false" />
+    <Reference Include="UnityEngine.AnimationModule" HintPath="$(Managed)\UnityEngine.AnimationModule.dll" Private="false" />
+    <Reference Include="UnityEngine.UI" HintPath="$(Managed)\UnityEngine.UI.dll" Private="false" />
+    <Reference Include="UnityEngine.UIModule" HintPath="$(Managed)\UnityEngine.UIModule.dll" Private="false" />
+    <Reference Include="UnityEngine.TextRenderingModule" HintPath="$(Managed)\UnityEngine.TextRenderingModule.dll" Private="false" />
+    <Reference Include="UnityEngine.ImageConversionModule" HintPath="$(Managed)\UnityEngine.ImageConversionModule.dll" Private="false" />
+    <Reference Include="UnityEngine.UnityWebRequestModule" HintPath="$(Managed)\UnityEngine.UnityWebRequestModule.dll" Private="false" />
+    <Reference Include="Unity.TextMeshPro" HintPath="$(Managed)\Unity.TextMeshPro.dll" Private="false" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(DevTools)' != 'true'">
+    <Compile Remove="Dev\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\..\lib\prism.dll" Link="prism.dll" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\lib\LICENSE;..\..\lib\NOTICE" Link="Prism\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\lib\prism_licenses\**\*" Link="Prism\LICENSES\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- Copy the build into both games' plugin folders (skip with -p:SkipDeploy=true, or only one with -p:DeployTo=full or demo). -->
+  <Target Name="Deploy" AfterTargets="Build" Condition="'$(SkipDeploy)' != 'true'">
+    <ItemGroup>
+      <DeployFiles Include="$(OutputPath)**\*" Exclude="$(OutputPath)**\*.pdb;$(OutputPath)**\*.deps.json" />
+    </ItemGroup>
+    <Copy Condition="'$(DeployTo)' != 'demo' And '$(DeployTo)' != 'none' And Exists('$(GameDir)\BepInEx\core')" SourceFiles="@(DeployFiles)" DestinationFiles="@(DeployFiles->'$(GameDir)\$(PluginSub)\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+    <Copy Condition="'$(DeployTo)' != 'full' And '$(DeployTo)' != 'none' And Exists('$(DemoDir)\BepInEx\core')" SourceFiles="@(DeployFiles)" DestinationFiles="@(DeployFiles->'$(DemoDir)\$(PluginSub)\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+  </Target>
+
+</Project>

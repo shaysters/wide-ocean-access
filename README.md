@@ -1,0 +1,122 @@
+# Wide Ocean Big Jacket Access
+
+Wide Ocean Big Jacket Access is a mod that makes Wide Ocean Big Jacket, the camping story by Turnfollow, playable without sight. It reads all dialogue, menus and signs, and describes the places, the people, the chapter pictures and the moments that happen without words. It tells you what's around you, and guides you there with sound and speech while you do the walking, or walks you there by itself. If your screen reader has a braille display connected, everything the mod reads goes to braille too.
+
+It works with the full game and with the free demo. It speaks through NVDA, JAWS and other Windows screen readers, and falls back to Windows' built-in voices if no screen reader is running.
+
+- Join the Discord to chat, get help or report problems: <https://discord.gg/KNDXhztGGK>
+- Support shaysters on Ko-fi: <https://ko-fi.com/shaysters>
+
+## Requirements
+
+- Wide Ocean Big Jacket or its demo for 64-bit Windows, from Steam (<https://store.steampowered.com/app/1198040/>) or itch.io (<https://turnfollow.itch.io/wide-ocean-big-jacket>).
+- A screen reader such as NVDA or JAWS (optional; without one, the mod uses Windows' built-in speech).
+
+## Installing
+
+1. Close the game if it's running.
+2. Download **WideOceanBigJacketAccessInstaller.exe** from the [latest release](https://github.com/shaysters/wide-ocean-access/releases/latest).
+3. Run it. It finds your Steam copies of the game and the demo by itself. If it can't, use the Browse button next to the game folder, and choose the folder that contains `Wide Ocean Big Jacket.exe` (or `Wide Ocean Big Jacket Demo.exe`).
+4. Choose **Install**. The installer also installs BepInEx, the mod loader the mod needs. To play both the game and the demo, install the mod in each.
+5. Start the game as usual. The mod says "Wide Ocean Big Jacket Access loaded", with its version.
+
+If the installer won't start and mentions `VCRUNTIME140.dll`, install the [Microsoft Visual C++ Redistributable (x64)](https://aka.ms/vs/17/release/vc_redist.x64.exe) and try again.
+
+### Copies from other stores
+
+The mod doesn't depend on Steam, so Windows copies from other stores, such as itch.io, should work the same. So far only the Steam copies have been tested. For any other copy, use the Browse button and choose the folder with the game's `.exe` file. If you use the itch app, that folder is inside `%APPDATA%\itch\apps`. Please say on the Discord how it went.
+
+### Updating and uninstalling
+
+Keep the installer. Run it again to update to the newest version, or to uninstall. Close the game first. When a newer version is out, the mod says so on the title screen (you can turn that off in the settings).
+
+### Installing by hand
+
+1. Install BepInEx 5.4.23.5 for **64-bit** Windows: download `BepInEx_win_x64_5.4.23.5.zip` from the [BepInEx releases](https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.5) and extract it into the game folder.
+2. Download **WideOceanBigJacketAccess.zip** from the same release as the installer and extract it into the game folder. It puts the mod in `BepInEx\plugins`.
+
+The game folder is the one with the `.exe` file. On Steam, it's one folder deeper than usual:
+
+```
+C:\Program Files (x86)\Steam\steamapps\common\Wide Ocean Big Jacket\wide_ocean_big_jacket_20200730_win
+C:\Program Files (x86)\Steam\steamapps\common\Wide Ocean Big Jacket Demo\wide_ocean_big_jacket_demo_win
+```
+
+To uninstall a manual install, delete the `BepInEx\plugins\WideOceanBigJacketAccess` folder and the files `WideOceanBigJacketAccess-README.md` and `WideOceanBigJacketAccess-CHANGELOG.md` from the game folder. To remove BepInEx as well, also delete the `BepInEx` folder, `winhttp.dll`, `doorstop_config.ini`, `.doorstop_version` and `changelog.txt`. The mod doesn't change any of the game's own files.
+
+## Playing
+
+The story is told in short chapters. In most of them you walk around a small place and talk to people; in a few you sit still and look from one person to the next. You often change character between chapters, and sometimes within one. The mod says who you are.
+
+- **A new place:** when you can move, you hear a description of the place and what's around you: "Around you: Brad, ahead, 4 metres; Picnic table, 2 o'clock, 7 metres". Directions are like a clock: 12 is ahead, 3 is right, 6 is behind you. When the story adds something new, you hear that too.
+- **What's around you:** Page Down and Page Up go through the people, things and goals near you, nearest first, without moving. Control with Page Down and Page Up picks a category: everything to do, people, things, goals or scenery. Scenery, such as the trailer or the picnic table, has its own list only, since there's nothing to use there; it's for knowing what's around. x describes what you picked.
+- **The guide:** press g to be led to what you picked, or to the nearest thing that matters. You do the walking. Beeps come from the direction of the next point on the way. A bright double tone means you face it, so walk; a plain beep on your left or right means turn that way; a low beep means it's behind you. Two rising notes mean you've reached a point where the way bends, and the mod says the new direction. Three rising notes mean you've arrived. If you leave the way, the guide finds a new one from where you are.
+- **Auto-walk:** Shift+g walks you to what you picked, or to the nearest thing that matters, along the same way the guide would take. You hear "Walking to" and then what's in reach when you get there. Any walking or turning key, Escape, or Shift+g again stops it, and so does anyone starting to talk.
+- **A quicker way to turn:** slash turns you to face the next point, or what you picked.
+- **Walking into something:** you hear a thud, what's in the way and which side is clear. If you ever get stuck, Backspace puts you back at the last spot where you walked freely.
+- **Interacting:** when something is in reach, its name is read. Press Space.
+- **Dialogue:** each line is read as it appears, with the speaker's name when the speaker changes. The first time you meet someone, they're described after their first line. Space goes on; comma and period go back and forth through earlier lines.
+- **Sitting scenes:** Left and Right look at the next person or thing, and what they're doing is described. Space talks.
+- **Birdwatching:** in the canyon, Space raises the binoculars when nothing is in reach. A tone leads you to the nearest bird you haven't spotted yet. Follow it with the arrow keys: it comes from the side the bird is on, its pitch is higher when the bird is higher up and lower when it's lower down, and it beeps faster as you get closer. When the bird is right in the middle, the tone changes. Then you hear a chime and the bird's name; press Space, and Cloanne's notes about it are read. Page Down and Page Up choose another bird, and z or r says its direction in words. Space with nothing in view, or Escape, puts the binoculars down.
+- **Chapters:** the chapter list reads each title, and x describes the chapter's picture.
+
+If you don't know what to do, press i. It says what the chapter wants from you, and lists what you can interact with right now.
+
+## Keys
+
+| Key | What it does |
+|---|---|
+| Up and Down, or w and s | Walk (the game's own keys). |
+| Left and Right, or a and d | Turn, or look at the next thing in sitting scenes (the game's own keys). |
+| Down, twice quickly | Turn around (the game's own key). |
+| Space or e | Interact, select, next line (the game's own keys). |
+| Escape | Pause menu, or back (the game's own key). |
+| Page Down and Page Up | What's around you: next and previous. With the binoculars: choose a bird. |
+| Ctrl+Page Down and Ctrl+Page Up, or ] and [ | Change the category. |
+| g | Guide to what you picked, on or off. |
+| Shift+g | Auto-walk to what you picked; any walking key stops it. |
+| / | Face what you picked, or the next point of the guide. |
+| z | Where am I: who you are, the place, which way you face, and what's in reach. |
+| i | What to do here. |
+| x | Describe what you picked, whoever is speaking, or a chapter's picture. |
+| Shift+x | Describe the place. |
+| Backspace | Go back to the last clear spot. |
+| r | Repeat. |
+| , and . | Earlier and later dialogue. |
+| m | Open or close the mod's settings. |
+| h | Hear the list of keys. |
+
+## Settings
+
+Press **m**. Up and Down move. Enter, Space, Left or Right changes a setting. Escape or **m** closes the list. The game is paused while the list is open. Changes are saved immediately.
+
+- **Describe each new place** (on).
+- **Describe characters when you first meet them** (on).
+- **Describe things that happen without words** (on).
+- **Say when something new is in reach or gone** (on).
+- **Say who speaks before every line** (off): with this off, you hear the name only when the speaker changes.
+- **Sound and speech when you walk into something** (on).
+- **Say the direction after turning** (on).
+- **Guide beacon volume** (loud): quiet, medium or loud.
+- **Announce available updates** (on): the mod asks GitHub for the latest version once each time the game starts; nothing else is sent.
+
+## Troubleshooting
+
+The mod's settings are in `BepInEx\config\WideOceanBigJacketAccess-settings.txt` in the game folder, and its log is `BepInEx\LogOutput.log`. Everything the mod says is in the log on lines starting with `SAY`. If something goes wrong, include the log when you report it.
+
+To report a problem or suggest something, open an issue on the [GitHub page](https://github.com/shaysters/wide-ocean-access/issues) or ask on the Discord.
+
+## Credits
+
+This project was developed by [shaysters](https://github.com/shaysters). A lot of the code, and the descriptions, were written with Claude Code, Anthropic's AI coding assistant.
+
+- The scanner's design follows [Darkvision](https://github.com/bradjrenshaw/darkvision-wotr) by [Bradley Renshaw](https://github.com/bradjrenshaw).
+- The installer is built with [Loadstone](https://github.com/bradjrenshaw/loadstone) by [Bradley Renshaw](https://github.com/bradjrenshaw).
+- Speech and braille through [Prism](https://github.com/ethindp/prism) by Ethin Probst, MPL-2.0.
+- Mods are loaded by [BepInEx](https://github.com/BepInEx/BepInEx).
+
+Wide Ocean Big Jacket is made by Turnfollow. This mod isn't affiliated with or endorsed by Turnfollow.
+
+## For developers
+
+Build instructions and how the mod works are in [DEVELOPING.md](DEVELOPING.md).

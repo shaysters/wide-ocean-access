@@ -1,0 +1,23 @@
+{
+  "manifestVersion": 1,
+  "kind": "game",
+  "id": "wide-ocean-big-jacket",
+  "name": "Wide Ocean Big Jacket",
+  "detect": {
+    "steam": [
+      {
+        "appId": 1198040,
+        "dirName": "Wide Ocean Big Jacket/wide_ocean_big_jacket_20200730_win"
+      },
+      {
+        "appId": 1285170,
+        "dirName": "Wide Ocean Big Jacket Demo/wide_ocean_big_jacket_demo_win",
+        "name": "demo"
+      }
+    ],
+    "markers": [
+      "Wide Ocean Big Jacket.exe",
+      "Wide Ocean Big Jacket Demo.exe"
+    ]
+  }
+}

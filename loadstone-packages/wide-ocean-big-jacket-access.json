@@ -1,0 +1,65 @@
+{
+  "manifestVersion": 1,
+  "id": "wide-ocean-big-jacket-access",
+  "name": "Wide Ocean Big Jacket Access",
+  "description": "Screen reader and braille accessibility for Wide Ocean Big Jacket by Turnfollow, for the full game and the demo. Reads all dialogue, menus and signs, describes places, people and silent moments, lists what's around you, and guides you to it with sound and speech, so that the whole game can be played without sight.",
+  "authors": [
+    "Shaysters",
+    "Claude"
+  ],
+  "game": "wide-ocean-big-jacket",
+  "distributions": {
+    "steam": "supported",
+    "itch": "untested",
+    "standalone": "supported"
+  },
+  "dependencies": [
+    {
+      "id": "bepinex-5"
+    }
+  ],
+  "channels": {
+    "stable": {
+      "source": "release"
+    }
+  },
+  "install": [
+    {
+      "step": "extract-archive",
+      "routes": [
+        {
+          "from": "BepInEx/plugins/WideOceanBigJacketAccess/**",
+          "to": "${gameDir}/BepInEx/plugins/WideOceanBigJacketAccess"
+        },
+        {
+          "from": "WideOceanBigJacketAccess-README.md",
+          "to": "${gameDir}/WideOceanBigJacketAccess-README.md"
+        },
+        {
+          "from": "WideOceanBigJacketAccess-CHANGELOG.md",
+          "to": "${gameDir}/WideOceanBigJacketAccess-CHANGELOG.md"
+        }
+      ]
+    },
+    {
+      "step": "expect",
+      "checks": [
+        {
+          "fileExists": "${gameDir}/BepInEx/plugins/WideOceanBigJacketAccess/WideOceanBigJacketAccess.dll",
+          "message": "The download didn't contain the mod (no WideOceanBigJacketAccess.dll)."
+        },
+        {
+          "fileExists": "${gameDir}/BepInEx/plugins/WideOceanBigJacketAccess/prism.dll",
+          "message": "The download didn't contain the speech library (no prism.dll)."
+        }
+      ]
+    }
+  ],
+  "packaging": {
+    "artifacts": [
+      {
+        "file": "../dist/WideOceanBigJacketAccess.zip"
+      }
+    ]
+  }
+}

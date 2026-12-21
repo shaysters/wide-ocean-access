@@ -1,0 +1,44 @@
+using System;
+using UnityEngine;
+using WideOceanBigJacketAccess.Speech;
+
+namespace WideOceanBigJacketAccess
+{
+    // The mod's keys that work everywhere. The rest are read by the part that owns them.
+    internal class Keys : MonoBehaviour
+    {
+        // The mod's keys are free: its settings list isn't open.
+        public static bool Free => !SettingsMenu.HoldsKeys;
+        public static bool Down(KeyCode k) { return Free && In.Down(k); }
+        public static bool Ctrl => In.Held(KeyCode.LeftControl) || In.Held(KeyCode.RightControl);
+
+        public static bool Shift => In.Held(KeyCode.LeftShift) || In.Held(KeyCode.RightShift);
+
+        private void Update()
+        {
+            try
+            {
+                if (Down(KeyCode.R) && !Birds.Looking) Tell.Now(Again());
+                else if (Down(KeyCode.H)) Tell.Now(Help);
+            }
+            catch (Exception e) { Plugin.Log.LogError("Keys: " + e); }
+        }
+
+        // The most useful thing to hear again: the focused menu item, the dialogue line, the way
+        // the guide leads, the selected thing with its direction from here, or the last words.
+        private static string Again()
+        {
+            if (Menus.Open) return Menus.Focused() ?? Tell.Last;
+            if (Dialogue.Active && Dialogue.Current != null) return Dialogue.Current;
+            if (!World.Walking) return Tell.Last;
+            if (Guide.On) return Guide.Status();
+            if (Prompts.Current != null) return "In reach: " + Prompts.End(Prompts.Current);
+            return Scanner.Selected != null && Scanner.Selected.Alive ? Scanner.Line(Scanner.Selected) + "." : Tell.Last;
+        }
+
+        public const string Help = "Keys. Walk with Up and Down, or w and s; turn with Left and Right, or a and d; tap Down twice to turn around. Space or e: talk, pick up, select, or next line. Escape: pause menu, or back. " +
+            "Page Down and Page Up: what's around you. Control with Page Down and Page Up: people, things, goals or scenery. Slash: face it. g: guide to it, on or off. Shift g: walk there by itself; any walking key stops it. " +
+            "z: where am I. x: describe it, or whoever is speaking. Shift x: describe the place. i: what to do here. Backspace: back to the last clear spot. " +
+            "r: repeat. Comma and period: earlier and later dialogue. m: mod settings. h: this help.";
+    }
+}
