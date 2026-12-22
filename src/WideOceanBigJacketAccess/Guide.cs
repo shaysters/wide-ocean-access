@@ -105,11 +105,11 @@ namespace WideOceanBigJacketAccess
             if (_atEnd || _at >= _route.Count)
             {
                 float t = World.Bearing(_target.Position);
-                return Mathf.Abs(t) < 15f ? _target.Name + ", straight ahead." : "Turn to " + World.Clock(t) + " to face " + _target.Name + ".";
+                return Mathf.Abs(t) < 15f ? _target.Name + ", straight ahead." : World.TurnTo(t) + " to face " + _target.Name + ".";
             }
             Vector3 p = _route[_at];
             float b = World.Bearing(p), d = World.Flat(p - World.Motor.transform.position).magnitude;
-            string way = Mathf.Abs(b) < 15f ? "Straight ahead" : World.Clock(b);
+            string way = Mathf.Abs(b) < 15f ? "Straight ahead" : World.Way(b);
             string s = char.ToUpperInvariant(way[0]) + way.Substring(1) + ", " + World.Metres(d) + ".";
             return s;
         }

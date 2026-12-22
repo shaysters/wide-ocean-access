@@ -125,9 +125,23 @@ Press **m**. Up and Down move. Enter, Space, Left or Right changes a setting. Es
 - **Say who speaks before every line** (off): with this off, you hear the name only when the speaker changes.
 - **Sound and speech when you walk into something** (on).
 - **Say the direction after turning** (on).
+- **How directions are given** (clock): clock positions ("2 o'clock", with 12 o'clock straight ahead), compass points ("north-east"), or words from where you face ("ahead on your right"). This changes the list, "where am I", "New:" and the guide.
 - **Guide beacon volume** (loud): quiet, medium or loud.
 - **Controller button names** (automatic): automatic, Xbox or PlayStation.
 - **Announce available updates** (on): the mod asks GitHub for the latest version once each time the game starts; nothing else is sent.
+
+### Sound glossary
+
+Near the end of the settings list, **Sound glossary** lets you hear each of the mod's sounds and what it means. Press Enter (A on a controller) to open it. Up and Down go through the sounds, and each one plays as it's read. Enter or Space plays it again, and Escape or Left (B) goes back to the settings.
+
+- **Guide beacon, to one side:** a bright double beep from your left or right. The next point on the guide's way is ahead of you, on that side.
+- **Guide beacon, straight on:** a short, high tick. You're facing the next point.
+- **Guide beacon, behind you:** a low, dull beep. Turn around.
+- **Point reached:** two quick notes going up.
+- **Arrived:** three notes going up. What you picked is in reach, or with the binoculars, a bird is in view.
+- **Something new nearby:** two soft notes, low then high, before its name.
+- **Bump:** a low thud when you walk into something.
+- **Binoculars, finding a bird:** the beacon beep from the bird's side, higher or lower with the bird, and the high tick when you're on it.
 
 ## Troubleshooting
 

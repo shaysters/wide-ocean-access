@@ -32,11 +32,12 @@ namespace WideOceanBigJacketAccess
         public static readonly Setting Walls = new Setting("Walls", "Sound and speech when you walk into something", 1, OffOn);
         public static readonly Setting Facing = new Setting("Facing", "Say the direction after turning", 1, OffOn);
         public static readonly Setting Names = new Setting("Names", "Say who speaks before every line", 0, OffOn);
+        public static readonly Setting Directions = new Setting("Directions", "How directions are given", 0, "clock, like 2 o'clock", "compass, like north-east", "words, like ahead on your right");
         public static readonly Setting Beacon = new Setting("Beacon", "Guide beacon volume", 2, "quiet", "medium", "loud");
         public static readonly Setting PadNames = new Setting("PadNames", "Controller button names", 0, "automatic", "Xbox", "PlayStation");
         public static readonly Setting UpdateCheck = new Setting("UpdateCheck", "Announce available updates", 1, OffOn);
 
-        public static readonly List<Setting> All = new List<Setting> { Places, People, Happenings, Nearby, Names, Walls, Facing, Beacon, PadNames, UpdateCheck };
+        public static readonly List<Setting> All = new List<Setting> { Places, People, Happenings, Nearby, Names, Walls, Facing, Directions, Beacon, PadNames, UpdateCheck };
 
         // Portraits already described, so each is described once.
         public static readonly HashSet<string> Met = new HashSet<string>();
@@ -95,11 +96,12 @@ namespace WideOceanBigJacketAccess
                     if (In.Down(KeyCode.M) && !HoldsKeys) Show();
                     return;
                 }
+                if (_glossary >= 0) { Glossary(); return; }
                 if (In.Down(KeyCode.Escape) || In.Down(KeyCode.M)) Close();
                 else if (In.Down(KeyCode.DownArrow)) Move(1);
                 else if (In.Down(KeyCode.UpArrow)) Move(-1);
                 else if (In.Down(KeyCode.Home)) { _at = 0; Read(); }
-                else if (In.Down(KeyCode.End)) { _at = Settings.All.Count; Read(); }
+                else if (In.Down(KeyCode.End)) { _at = Settings.All.Count + 1; Read(); }
                 else if (In.Down(KeyCode.LeftArrow)) Change(-1);
                 else if (In.Down(KeyCode.RightArrow) || In.Down(KeyCode.Return)
                          || In.Down(KeyCode.KeypadEnter) || In.Down(KeyCode.Space)) Change(1);
@@ -118,7 +120,7 @@ namespace WideOceanBigJacketAccess
 
         private void Close()
         {
-            Open = false;
+            Open = false; _glossary = -1; Sounds.Quiet();
             _closedOn = Time.frameCount;
             Time.timeScale = _timeScale;
             Settings.Save();
@@ -127,14 +129,15 @@ namespace WideOceanBigJacketAccess
 
         private void Move(int by)
         {
-            int n = Settings.All.Count + 1;   // the last item is "Close"
+            int n = Settings.All.Count + 2;   // then the sound glossary, and last "Close"
             _at = (_at + by + n) % n;
             Read();
         }
 
         private void Change(int by)
         {
-            if (_at >= Settings.All.Count) { Close(); return; }
+            if (_at == Settings.All.Count) { if (by > 0) OpenGlossary(); return; }
+            if (_at > Settings.All.Count) { Close(); return; }
             Settings.All[_at].Step(by);
             Settings.Save();
             Tell.Now(Settings.All[_at].Value);
@@ -142,6 +145,34 @@ namespace WideOceanBigJacketAccess
 
         private void Read() { Tell.Now(Describe(_at)); }
 
-        private static string Describe(int i) { return i >= Settings.All.Count ? "Close" : Settings.All[i].Name + ", " + Settings.All[i].Value; }
+        private static string Describe(int i) { return i > Settings.All.Count ? "Close" : i == Settings.All.Count ? "Sound glossary: hear each of the mod's sounds and what it means" : Settings.All[i].Name + ", " + Settings.All[i].Value; }
+
+        // ---- The sound glossary: up and down go through the sounds, each played as it's read ----
+        private int _glossary = -1;
+
+        private void OpenGlossary()
+        {
+            _glossary = 0;
+            Tell.Now(Controls.F("Sound glossary, " + Sounds.Names.Length + " sounds. Up and Down go through them; {glossaryplay} plays one again; {glossaryback} goes back to the settings. ") + Entry(0));
+            Sounds.Example(0);
+        }
+
+        private void Glossary()
+        {
+            int n = Sounds.Names.Length, was = _glossary;
+            if (In.Down(KeyCode.M)) { _glossary = -1; Sounds.Quiet(); Close(); return; }
+            if (In.Down(KeyCode.Escape) || In.Down(KeyCode.LeftArrow) || In.Down(KeyCode.Backspace)) { _glossary = -1; Sounds.Quiet(); Read(); return; }
+            if (In.Down(KeyCode.DownArrow)) _glossary = (_glossary + 1) % n;
+            else if (In.Down(KeyCode.UpArrow)) _glossary = (_glossary + n - 1) % n;
+            else if (In.Down(KeyCode.Home)) _glossary = 0;
+            else if (In.Down(KeyCode.End)) _glossary = n - 1;
+            else if (In.Down(KeyCode.RightArrow) || In.Down(KeyCode.Return) || In.Down(KeyCode.KeypadEnter) || In.Down(KeyCode.Space)) { Sounds.Example(_glossary); return; }
+            else return;
+            if (_glossary == was && n > 1) return;
+            Tell.Now(Entry(_glossary));
+            Sounds.Example(_glossary);
+        }
+
+        private static string Entry(int i) { return Sounds.Names[i] + ". " + Sounds.Meanings[i] + " " + (i + 1) + " of " + Sounds.Names.Length + "."; }
     }
 }

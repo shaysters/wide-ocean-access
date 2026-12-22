@@ -74,6 +74,62 @@ namespace WideOceanBigJacketAccess
             else Play(_ahead, BeaconVolume, Mathf.Sin(Mathf.Clamp(right * 1.5f, -90f, 90f) * Mathf.Deg2Rad), Mathf.Pow(2f, Mathf.Clamp(up, -30f, 30f) / 30f));
         }
 
+        // ---- The sound glossary in the mod's settings: each sound, what it means, and an example ----
+
+        public static readonly string[] Names =
+        {
+            "Guide beacon, to one side",
+            "Guide beacon, straight on",
+            "Guide beacon, behind you",
+            "Point reached",
+            "Arrived",
+            "Something new nearby",
+            "Bump",
+            "Binoculars, finding a bird",
+        };
+
+        public static readonly string[] Meanings =
+        {
+            "A bright double beep from your left or right: the next point on the guide's way is ahead of you, on that side. Turn toward it. The beeps come faster as you get closer.",
+            "A short, high tick from straight ahead: you're facing the next point. Walk forward.",
+            "A low, dull beep: the next point is behind you. Turn around.",
+            "Two quick notes going up: you reached a point on the way. The beacon now leads to the next one.",
+            "Three notes going up: you've arrived, and what you picked is in reach. With the binoculars up, a bird is in view.",
+            "Two soft notes, low then high: something new is in reach of the list. Its name is said next.",
+            "A low thud: you walked into something.",
+            "With the binoculars up, the beacon beep comes from the bird's side, higher when the bird is above the middle of your view and lower when it's below, and faster the closer you aim. The high tick means you're on it.",
+        };
+
+        public static void Example(int i)
+        {
+            _later.Clear();
+            switch (i)
+            {
+                case 0: Play(_ahead, BeaconVolume, -0.8f); Later(0.5f, () => Play(_ahead, BeaconVolume, -0.8f)); Later(1.1f, () => Play(_ahead, BeaconVolume, 0.8f)); Later(1.6f, () => Play(_ahead, BeaconVolume, 0.8f)); break;
+                case 1: Play(_line, BeaconVolume); Later(0.4f, () => Play(_line, BeaconVolume)); break;
+                case 2: Play(_behind, BeaconVolume); Later(0.6f, () => Play(_behind, BeaconVolume)); break;
+                case 3: Point(); break;
+                case 4: Arrive(); break;
+                case 5: Found(); break;
+                case 6: Bump(); break;
+                case 7:
+                    Play(_ahead, BeaconVolume, 0f, 0.6f); Later(0.5f, () => Play(_ahead, BeaconVolume, 0f, 1f)); Later(1f, () => Play(_ahead, BeaconVolume, 0f, 1.6f));
+                    Later(1.6f, () => Play(_line, BeaconVolume)); Later(1.8f, () => Play(_line, BeaconVolume)); break;
+            }
+        }
+
+        public static void Quiet() { _later.Clear(); }
+
+        private static readonly System.Collections.Generic.List<System.Collections.Generic.KeyValuePair<float, Action>> _later = new System.Collections.Generic.List<System.Collections.Generic.KeyValuePair<float, Action>>();
+        private static void Later(float seconds, Action a) { _later.Add(new System.Collections.Generic.KeyValuePair<float, Action>(Time.unscaledTime + seconds, a)); }
+
+        // The game stands still while the settings are open, so examples go by the real clock.
+        private void Update()
+        {
+            for (int i = _later.Count - 1; i >= 0; i--)
+                if (Time.unscaledTime >= _later[i].Key) { Action a = _later[i].Value; _later.RemoveAt(i); a(); }
+        }
+
         public static void Point() { Play(_point, BeaconVolume); }
         public static void Arrive() { Play(_arrive, BeaconVolume); }
         public static void Found() { Play(_found, 0.5f); }

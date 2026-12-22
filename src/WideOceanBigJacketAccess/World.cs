@@ -244,6 +244,34 @@ namespace WideOceanBigJacketAccess
             return d.sqrMagnitude < 0.0001f ? 0f : Vector3.SignedAngle(Flat(Motor.transform.forward), d, Vector3.up);
         }
 
+        // Where something is from here, in the style chosen in the settings: 2 o'clock, north-east,
+        // or ahead on your right.
+        public static string Way(float bearing)
+        {
+            switch (Settings.Directions.Index)
+            {
+                case 1: return Compass(Motor.transform.eulerAngles.y + bearing);
+                case 2: return Words(bearing);
+                default: return Clock(bearing);
+            }
+        }
+
+        // Which way to turn to face something there: "Turn to 2 o'clock", "Turn north-east", "Turn right".
+        public static string TurnTo(float bearing)
+        {
+            switch (Settings.Directions.Index)
+            {
+                case 1: return "Turn " + Compass(Motor.transform.eulerAngles.y + bearing);
+                case 2:
+                    float a = Mathf.Abs(bearing);
+                    return a > 135f ? "Turn around" : (a < 60f ? "Turn a little " : "Turn ") + (bearing > 0 ? "right" : "left");
+                default: return "Turn to " + Clock(bearing);
+            }
+        }
+
+        private static readonly string[] Sides = { "ahead", "ahead on your right", "on your right", "behind you on the right", "behind you", "behind you on the left", "on your left", "ahead on your left" };
+        public static string Words(float bearing) { return Sides[Mathf.RoundToInt(((bearing % 360f) + 360f) % 360f / 45f) % 8]; }
+
         public static string Clock(float bearing)
         {
             int h = Mathf.RoundToInt(((bearing % 360f) + 360f) % 360f / 30f) % 12;
@@ -263,7 +291,7 @@ namespace WideOceanBigJacketAccess
         {
             Vector3 me = Motor.transform.position;
             float d = Flat(t.Position - me).magnitude, up = t.Position.y - me.y - 1f;
-            string s = Clock(Bearing(t.Position)) + ", " + Metres(d);
+            string s = Way(Bearing(t.Position)) + ", " + Metres(d);
             if (Mathf.Abs(up) > 2.5f) s += up > 0 ? ", higher up" : ", lower down";
             return s;
         }

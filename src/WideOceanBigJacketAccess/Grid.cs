@@ -79,7 +79,7 @@ namespace WideOceanBigJacketAccess
         }
 
         // Nothing thin, such as an invisible wall, stands between two neighbouring spots.
-        private bool Open(Vector3 a, Vector3 b)
+        internal bool Open(Vector3 a, Vector3 b)
         {
             Vector3 move = b - a; float length = move.magnitude;
             if (length < 0.001f) return true;
@@ -98,7 +98,7 @@ namespace WideOceanBigJacketAccess
 
         // The ground from a to b can be climbed: no ledge higher than the game's step, and no
         // steep face, however short. Going down is always possible.
-        private bool Climb(Vector3 a, Vector3 b)
+        internal bool Climb(Vector3 a, Vector3 b)
         {
             int n = Mathf.Max(2, Mathf.CeilToInt(World.Flat(b - a).magnitude / 0.085f));
             float before = a.y, last = a.y;
@@ -108,7 +108,8 @@ namespace WideOceanBigJacketAccess
                 if (i == n) y = b.y;
                 else if (Ground(Vector3.Lerp(a, b, i / (float)n), last, out Vector3 g)) y = g.y;
                 else return false;
-                if (y - last > 0.1f || y - before > 0.15f) return false;
+                // The character steps over a lip of 0.13 m (as at the toilet block's west door) but not a kerb of 0.18 m.
+                if (y - last > 0.14f || y - before > 0.16f) return false;
                 before = last; last = y;
             }
             return true;

@@ -97,7 +97,7 @@ namespace WideOceanBigJacketAccess
         {
             bits = 0; stick = Vector2.zero;
 #if DEV_TOOLS
-            if (Dev.Sandbox.On) { bits = Dev.FakeButtons.Bits; _sony = Dev.FakeButtons.Sony; return; }
+            if (Dev.Sandbox.On) { bits = Dev.FakeButtons.Bits; _sony = Dev.FakeButtons.Sony; _kind = "test controller"; return; }
 #endif
             if (!Application.isFocused) return;
             // XInput: asking an empty slot every frame is slow, so empty slots are tried again every two seconds.
@@ -254,6 +254,8 @@ namespace WideOceanBigJacketAccess
                 .Replace("{repeat}", p ? Name(Btn.RS) : "r")
                 .Replace("{help}", p ? With(Btn.View) : "h")
                 .Replace("{menu}", p ? Name(Btn.Menu) : "Escape")
+                .Replace("{glossaryplay}", p ? Name(Btn.A) : "Enter or Space")
+                .Replace("{glossaryback}", p ? Name(Btn.B) : "Escape or Left")
                 .Replace("{steer}", p ? "the stick" : "the arrow keys");
         }
 
