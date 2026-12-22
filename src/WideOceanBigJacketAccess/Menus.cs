@@ -82,12 +82,12 @@ namespace WideOceanBigJacketAccess
         private static string ScreenName(BaseViewContext context, BaseView view)
         {
             string id = view.gameObject.name + " " + view.Key;
-            if (Has(id, "chapter")) return "Chapter select. Left and Right to browse, Space to start a chapter, x to hear its picture, Escape to go back";
-            if (Has(id, "option")) return "Options. Up and Down to move, Left and Right to change, Escape to go back";
-            if (Has(id, "control")) return "Controls. " + ControlsText;
-            if (Has(id, "credit")) return "Credits. Left and Right for the next page, Escape to go back";
-            if (context.name.StartsWith("MainMenu") || Has(context.name, "MainMenu")) return "Wide Ocean Big Jacket" + (Has(Application.productName, "demo") ? " demo" : "") + ", title screen. Left and Right to move, Space to select";
-            if (Has(id, "landing")) return "Paused. Up and Down to move, Space to select, Escape to go on playing";
+            if (Has(id, "chapter")) return Controls.F("Chapter select. Left and Right to browse, {interact} to start a chapter, {describe} to hear its picture, {back} to go back");
+            if (Has(id, "option")) return Controls.F("Options. Up and Down to move, Left and Right to change, {back} to go back");
+            if (Has(id, "control")) return "Controls. " + (Controls.UsingPad ? Controls.F(PadControlsText) : ControlsText);
+            if (Has(id, "credit")) return Controls.F("Credits. Left and Right for the next page, {back} to go back");
+            if (context.name.StartsWith("MainMenu") || Has(context.name, "MainMenu")) return "Wide Ocean Big Jacket" + (Has(Application.productName, "demo") ? " demo" : "") + Controls.F(", title screen. Left and Right to move, {interact} to select");
+            if (Has(id, "landing")) return Controls.F("Paused. Up and Down to move, {interact} to select, {back} to go on playing");
             return Texts(view.transform);
         }
 
@@ -97,6 +97,9 @@ namespace WideOceanBigJacketAccess
         private const string ControlsText = "Move and turn, or select in menus: w, a, s and d, or the arrow keys. Interact, or accept: Space or e. " +
             "Quick turn: tap s twice to turn around, or a or d twice for a smaller turn. Open the menu, or cancel: Escape. " +
             "For the mod's own keys, press h";
+        private const string PadControlsText = "Move and turn, or select in menus: the left stick or the d-pad. Interact, or accept: {interact}. " +
+            "Quick turn: flick the stick back twice. Open the menu: the Menu button; cancel: {back}. " +
+            "For the mod's own buttons, press {help}";
 
         private static string Describe(BaseViewSelectable item, string value, bool full)
         {

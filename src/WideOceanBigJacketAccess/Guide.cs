@@ -135,7 +135,7 @@ namespace WideOceanBigJacketAccess
         {
             if (!On || Planning || _route == null || _atEnd) return;
             if (Mathf.Abs(NextPoint.HasValue ? World.Bearing(NextPoint.Value) : 0) > 35f) return;   // not walking along the route
-            if (++_replans > 12) { Stop("I can't find a way past this. Guide off. Backspace takes you back to the last clear spot."); return; }
+            if (++_replans > 12) { Stop(Controls.F("I can't find a way past this. Guide off. {clear} takes you back to the last clear spot.")); return; }
             Transform me = World.Motor.transform;
             Blocked.Add(me.position + me.forward * (World.Motor.Controller.radius + 0.35f));
 #if DEV_TOOLS

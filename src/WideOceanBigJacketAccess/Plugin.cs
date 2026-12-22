@@ -12,7 +12,7 @@ namespace WideOceanBigJacketAccess
     {
         public const string Id = "shaysters.wideoceanbigjacket.access";
         public const string Title = "Wide Ocean Big Jacket Access";
-        public const string Version = "1.0.0";
+        public const string Version = "1.1.0";
 
         internal static ManualLogSource Log;
         internal static string Folder;
@@ -35,6 +35,7 @@ namespace WideOceanBigJacketAccess
             host.AddComponent<Dev.TestDriver>();
 #endif
             SafePatch.All(new Harmony(Id), typeof(Plugin).Assembly, Log);
+            host.AddComponent<Controls>();
             host.AddComponent<SettingsMenu>();
             host.AddComponent<Keys>();
             host.AddComponent<Menus>();

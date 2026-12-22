@@ -86,6 +86,32 @@ If you don't know what to do, press i. It says what the chapter wants from you, 
 | m | Open or close the mod's settings. |
 | h | Hear the list of keys. |
 
+## Controller
+
+Everything works with a controller too: Xbox controllers, and PlayStation controllers (also through Steam Input or DS4Windows). Use whichever you like; the mod notices which you used last, and its tips, hints and help name the keys or the buttons to match. Hold LT (L2) for the second use of a button.
+
+| Xbox | PlayStation | What it does |
+|---|---|---|
+| Left stick or d-pad | Left stick or d-pad | Walk and turn, or look at the next thing in sitting scenes (the game's own). |
+| A | Cross | Interact, select, next line (the game's own). |
+| B | Circle | Back (the game's own). |
+| Menu | Options | Pause menu (the game's own). |
+| RB and LB | R1 and L1 | What's around you: next and previous. In a conversation: later and earlier lines. With the binoculars: choose a bird. |
+| LT plus RB or LB | L2 plus R1 or L1 | Change the category. |
+| Y | Triangle | Guide to what you picked, on or off. |
+| LT plus Y | L2 plus Triangle | Auto-walk; moving the stick stops it. |
+| X | Square | Describe what you picked, or whoever is speaking. |
+| LT plus X | L2 plus Square | Describe the place. |
+| RT | R2 | Face what you picked. |
+| Right stick click | R3 | Repeat. |
+| LT plus right stick click | L2 plus R3 | Where am I. |
+| Left stick click | L3 | What to do here. |
+| LT plus B | L2 plus Circle | Go back to the last clear spot. |
+| View | Create or Share | The mod's settings. In the list, the stick or d-pad moves, A (Cross) changes, B (Circle) closes. |
+| LT plus View | L2 plus Create or Share | Hear the list of buttons. |
+
+The mod tells Xbox and PlayStation controllers apart by their names. A PlayStation controller going through Steam Input looks like an Xbox one; if the mod names the wrong buttons, choose them in the settings (**Controller button names**).
+
 ## Settings
 
 Press **m**. Up and Down move. Enter, Space, Left or Right changes a setting. Escape or **m** closes the list. The game is paused while the list is open. Changes are saved immediately.
@@ -98,6 +124,7 @@ Press **m**. Up and Down move. Enter, Space, Left or Right changes a setting. Es
 - **Sound and speech when you walk into something** (on).
 - **Say the direction after turning** (on).
 - **Guide beacon volume** (loud): quiet, medium or loud.
+- **Controller button names** (automatic): automatic, Xbox or PlayStation.
 - **Announce available updates** (on): the mod asks GitHub for the latest version once each time the game starts; nothing else is sent.
 
 ## Troubleshooting

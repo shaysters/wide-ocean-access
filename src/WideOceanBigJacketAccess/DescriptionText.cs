@@ -98,35 +98,35 @@ namespace WideOceanBigJacketAccess
 
         // ---- What to do ----
 
-        public static string Hint(string scene) { return Get(Hints, scene); }
+        public static string Hint(string scene) { return Controls.F(Get(Hints, scene)); }
 
         private static readonly Dictionary<string, string> Hints = new Dictionary<string, string>
         {
-            { "Entrance_CheckIn", "You wait in the car. Look around with Left and Right, and press Space to talk." },
+            { "Entrance_CheckIn", "You wait in the car. Look around with {look}, and press {interact} to talk." },
             { "Campsite_Firstvisit", "Talk to everyone: Brad, Ben and Cloanne." },
             { "Bathroom_BenAndMordPee", "Mord has to pee. Try the bushes and the toilet doors." },
             { "RV_UncleGetWood", "Brad needs firewood. Talk to the man in the chair, then take a bundle." },
             { "Campsite_Unpack", "Unpack the car. Drop the wood, then carry things to their places and talk to Cloanne in between. Where Glowbones goes is up to you." },
             { "Boardwalk_MeanTeens", "Follow the path down to the boardwalk. Some teenagers are in the way." },
-            { "Canyon_BirdWatching", "With nothing in reach, Space raises your binoculars, to look for birds. When you've seen enough, go up the path to the kids: that ends the chapter." },
+            { "Canyon_BirdWatching", "With nothing in reach, {interact} raises your binoculars, to look for birds. When you've seen enough, go up the path to the kids: that ends the chapter." },
             { "Campsite_Dinner", "Leave the tent and talk to everyone. Then take hot dogs from the table, as many as you like, and cook them on the fire." },
             { "RV_BenAndUncleGetWood", "Ben helps Brad fetch wood. Talking to Brad moves the story on; the sleeping man is optional." },
-            { "Campsite_Campfire", "Listen to everyone around the fire. Left and Right look at the next person, and Space talks." },
-            { "Entrance_CheckTheBoard_Demo", "Read the notes on the board with Left, Right and Space." },
+            { "Campsite_Campfire", "Listen to everyone around the fire. {look} look at the next person, and {interact} talks." },
+            { "Entrance_CheckTheBoard_Demo", "Read the notes on the board: {look} pick a note, and {interact} reads it." },
             { "RV_MeetUpWithAlan_Demo", "Talk to Alan, then get in the golf cart." },
-            { "InCart_ToBeach", "Left and Right look at Meryl or Alan, and Space chats." },
+            { "InCart_ToBeach", "{look} look at Meryl or Alan, and {interact} chats." },
             { "Beach_PickingUpTrash_Demo", "Talk to the teenagers and to Alan, who search for a lost phone. You can pick up litter, too. In the end, the golf cart leaves the beach." },
-            { "InCart_ToCampsite", "Left and Right look at Meryl or Alan, and Space chats." },
+            { "InCart_ToCampsite", "{look} look at Meryl or Alan, and {interact} chats." },
             { "Campsite_Checking_Demo", "Check what the last campers left behind: the crackers, the fire pit, the picnic bench and the tent stake. The golf cart ends the chapter." },
             { "Entrance_Ending_Demo", "Talk to Alan at the notice board." },
             { "Boardwalk_LateAtNight", "Follow the trail down to the beach, as you did by day." },
-            { "Beach_KidsAtTheBeach", "Find out who is talking on the sand, then look for a cute spot to sit. After that you are Mord: talk to Ben. With nothing in reach, Space does a cartwheel." },
+            { "Beach_KidsAtTheBeach", "Find out who is talking on the sand, then look for a cute spot to sit. After that you are Mord: talk to Ben. With nothing in reach, {interact} does a cartwheel." },
             { "Campsite_LateNight", "Talk to Mord by the fire. Cloanne can fetch her cigarettes from the picnic table, too." },
             { "Campsite_Morning", "Ben makes the fire; keep trying until it burns. Then you go on as Cloanne, Mord and Brad, one after the other: talk to everyone each time." },
             { "Canyon_TheFight", "Keep walking along the trail. When one of them stands alone, go over and talk." },
             { "Campsite_Kiss", "Talk to Ben. Then meet him at the picnic table." },
             { "Creek_FindTheStick", "Walk on under the birches, to the perfect stick." },
-            { "Campsite_AuntInTent", "Look around the tent with Left and Right. Space reads from Cloanne's book." },
+            { "Campsite_AuntInTent", "Look around the tent with {look}. {interact} reads from Cloanne's book." },
             { "Campsite_Pack", "Carry everything to the car: the box from the picnic table, Glowbones, and last the tent. Cloanne is lying in it, so talk to her first." },
             { "Campsite_TheStick", "Walk off the table, and give the stick to somebody. Whoever gets it is who you play next. In the end the stick goes into the fire pit, and you leave in the car." },
         };

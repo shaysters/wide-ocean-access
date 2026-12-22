@@ -64,7 +64,7 @@ namespace WideOceanBigJacketAccess
         private void Next(int by)
         {
             List<Target> list = List();
-            if (list.Count == 0) { Tell.Now(_category == 0 ? "Nothing to do in reach of the list right now. Control with Page Down lists the scenery." : "No " + Categories[_category].ToLowerInvariant() + " here."); return; }
+            if (list.Count == 0) { Tell.Now(_category == 0 ? Controls.F("Nothing to do in reach of the list right now. {category} lists the scenery.") : "No " + Categories[_category].ToLowerInvariant() + " here."); return; }
             int at = Selected == null ? -1 : list.FindIndex(t => t.Same(Selected));
             int to = at < 0 ? (by > 0 ? 0 : list.Count - 1) : (at + by + list.Count) % list.Count;
             Selected = list[to];

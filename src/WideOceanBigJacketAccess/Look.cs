@@ -46,7 +46,7 @@ namespace WideOceanBigJacketAccess
                     if (first)
                     {
                         List<Transform> all = Targets();
-                        if (all.Count > 1) Tell.Queue("You can look around: Left and Right look at the next of " + all.Count + " things.");
+                        if (all.Count > 1) Tell.Queue(Controls.F("You can look around: {look} look at the next of " + all.Count + " things."));
                     }
                 }
                 // A thing with a label of its own is said by the label.
@@ -141,7 +141,7 @@ namespace WideOceanBigJacketAccess
                     if (on)
                     {
                         List<BirdwatchingInfo> all = All();
-                        Tell.Now("Binoculars up. " + (all.Count == 0 ? "Nothing new to spot from here." : "Follow the tone with the arrow keys: left and right, and higher or lower with its pitch. " + Way(all[0])) + " Space with nothing in view, or Escape, puts them down.");
+                        Tell.Now(Controls.F("Binoculars up. " + (all.Count == 0 ? "Nothing new to spot from here." : "Follow the tone with {steer}: left and right, and higher or lower with its pitch. " + Way(all[0])) + " {interact} with nothing in view, or {back}, puts them down."));
                     }
                     else Tell.Queue("Binoculars down.");
                 }
@@ -208,7 +208,7 @@ namespace WideOceanBigJacketAccess
             BirdwatchingInfo b = showing ? Traverse.Create(_glasses).Field("_activeInfo").GetValue<BirdwatchingInfo>() : null;
             if (b == _shown) return;
             _shown = b;
-            if (b != null) { Sounds.Arrive(); Tell.Now("In view: " + BirdName(b) + ". Press Space."); }
+            if (b != null) { Sounds.Arrive(); Tell.Now(Controls.F("In view: " + BirdName(b) + ". Press {interact}.")); }
         }
 
         // The game spells the woodpecker with a typed-over letter.

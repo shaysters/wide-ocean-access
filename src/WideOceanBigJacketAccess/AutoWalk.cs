@@ -26,6 +26,7 @@ namespace WideOceanBigJacketAccess
                 if (!On) return;
                 if (!Guide.On) { On = false; return; }   // there, or the guide said why it stopped
                 foreach (KeyCode k in Moves) if (In.Held(k)) { Stop("Auto-walk off."); return; }
+                if (Controls.Moving || Controls.PressedNow(Controls.Btn.B)) { Stop("Auto-walk off."); return; }
                 // Somebody talks, a menu opens, the story takes over: you carry on from there.
                 if (!World.Walking || Dialogue.Active || Menus.Open || SettingsMenu.Open || Birds.Looking) { Stop(null); return; }
                 Vector3 me = World.Motor.transform.position;

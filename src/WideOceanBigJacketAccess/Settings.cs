@@ -33,9 +33,10 @@ namespace WideOceanBigJacketAccess
         public static readonly Setting Facing = new Setting("Facing", "Say the direction after turning", 1, OffOn);
         public static readonly Setting Names = new Setting("Names", "Say who speaks before every line", 0, OffOn);
         public static readonly Setting Beacon = new Setting("Beacon", "Guide beacon volume", 2, "quiet", "medium", "loud");
+        public static readonly Setting PadNames = new Setting("PadNames", "Controller button names", 0, "automatic", "Xbox", "PlayStation");
         public static readonly Setting UpdateCheck = new Setting("UpdateCheck", "Announce available updates", 1, OffOn);
 
-        public static readonly List<Setting> All = new List<Setting> { Places, People, Happenings, Nearby, Names, Walls, Facing, Beacon, UpdateCheck };
+        public static readonly List<Setting> All = new List<Setting> { Places, People, Happenings, Nearby, Names, Walls, Facing, Beacon, PadNames, UpdateCheck };
 
         // Portraits already described, so each is described once.
         public static readonly HashSet<string> Met = new HashSet<string>();

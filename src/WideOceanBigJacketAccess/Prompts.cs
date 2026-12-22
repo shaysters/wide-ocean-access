@@ -45,7 +45,7 @@ namespace WideOceanBigJacketAccess
             if (!World.Walking || Current != null || Dialogue.Active || Menus.Open || Birds.Looking || Time.unscaledTime - _goneAt < 1f) return;
             var moves = World.Root != null ? World.Root.GetComponentInChildren<WithAmbientPlayerAnimationController>() : null;
             if (moves != null && moves.AmbientAnimationAvailable()) return;   // the character's own little move
-            Tell.Now(_nothingTold++ == 0 ? "Nothing in reach to use. Page Down lists what's around you; i says what to do here." : "Nothing in reach to use.");
+            Tell.Now(_nothingTold++ == 0 ? Controls.F("Nothing in reach to use. {list} lists what's around you; {todo} says what to do here.") : "Nothing in reach to use.");
         }
         private static int _nothingTold, _sceneryTold;
 
@@ -55,7 +55,7 @@ namespace WideOceanBigJacketAccess
 
         public static string Scenery()
         {
-            return _sceneryTold++ == 0 ? "It's scenery: there's nothing to use here. i says what to do." : "It's scenery: nothing to use.";
+            return _sceneryTold++ == 0 ? Controls.F("It's scenery: there's nothing to use here. {todo} says what to do.") : "It's scenery: nothing to use.";
         }
 
         [HarmonyPatch(typeof(InteractionUI), "OnInteractableUpdated")]
@@ -88,7 +88,7 @@ namespace WideOceanBigJacketAccess
             {
                 // It comes at once while walking or looking, but doesn't cut off a description
                 // when it only turned up because a scene began.
-                string say = "In reach: " + End(label) + (_taught++ < 3 ? " Press Space." : "");
+                string say = "In reach: " + End(label) + (_taught++ < 3 ? Controls.F(" Press {interact}.") : "");
                 if (Time.unscaledTime - _movedAt < 1f) Tell.Now(say); else Tell.Queue(say);
             }
         }
@@ -129,7 +129,7 @@ namespace WideOceanBigJacketAccess
                 if (!t.Field("_shouldShow").GetValue<bool>() || !t.Field("_internalShow").GetValue<bool>()) return;
             }
             _tip = active;
-            string text = Text(active, InputManagerHub.ActiveInputStyle == InputManagerHub.InputStyles.Controller);
+            string text = Controls.F(Text(active, Controls.UsingPad || InputManagerHub.ActiveInputStyle == InputManagerHub.InputStyles.Controller));
             if (text != null) Tell.Queue("Tip: " + text);
         }
 
@@ -138,15 +138,15 @@ namespace WideOceanBigJacketAccess
             switch (v)
             {
                 case MovementPcTutorialView _:
-                    return pad ? "walk with the left stick; left and right turn you."
+                    return pad ? "walk with the left stick; left and right turn you. {list} lists what's around you, {guide} guides you to it, and {walk} walks you there."
                                : "hold w or Up to walk, s or Down to step back, and a and d, or Left and Right, to turn. Page Down lists what's around you, g guides you to it, and Shift g walks you there.";
                 case QuickTurnPCTutorialView _:
                     return pad ? "flick the stick back twice to turn around." : "tap s or Down twice to turn around. Tap Left or Right twice for a smaller turn.";
                 case TurningCameraPcTutorialView _: return pad ? "left and right look at something else." : "Left and Right look at something else.";
-                case InteractionPcTutorialView _: return pad ? "press the bottom button to interact." : "press Space to interact.";
-                case DrinkBeerPcTutorialView _: return "with nothing in reach, press Space to sip your beer.";
-                case CartwheelPcTutorialView _: return "with nothing in reach, press Space to try a cartwheel.";
-                case BirdwatchingPcTutorialView _: return "with nothing in reach, press Space to raise your binoculars and look for birds.";
+                case InteractionPcTutorialView _: return "press {interact} to interact.";
+                case DrinkBeerPcTutorialView _: return "with nothing in reach, press {interact} to sip your beer.";
+                case CartwheelPcTutorialView _: return "with nothing in reach, press {interact} to try a cartwheel.";
+                case BirdwatchingPcTutorialView _: return "with nothing in reach, press {interact} to raise your binoculars and look for birds.";
                 default: return Tell.Plain(v.Key);
             }
         }

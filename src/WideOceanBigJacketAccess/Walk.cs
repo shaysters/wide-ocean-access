@@ -110,7 +110,7 @@ namespace WideOceanBigJacketAccess
             float right = Free(grid, me, 60f), left = Free(grid, me, -60f);
             string way = right < 0.7f && left < 0.7f ? ". Turn around" : right > left + 0.4f ? ". Clear to the right" : left > right + 0.4f ? ". Clear to the left" : ". Clear on both sides";
             _edges++;
-            return what + way + (_edges > 3 ? ", or press Backspace to go back." : ".");
+            return what + way + (_edges > 3 ? Controls.F(", or press {clear} to go back.") : ".");
         }
 
         private static float Free(Grid grid, Transform me, float turn)

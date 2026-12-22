@@ -19,7 +19,7 @@ namespace WideOceanBigJacketAccess
             try
             {
                 if (Down(KeyCode.R) && !Birds.Looking) Tell.Now(Again());
-                else if (Down(KeyCode.H)) Tell.Now(Help);
+                else if (Down(KeyCode.H)) Tell.Now(Controls.UsingPad ? Controls.PadHelp() : Help);
             }
             catch (Exception e) { Plugin.Log.LogError("Keys: " + e); }
         }
