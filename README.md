@@ -110,6 +110,8 @@ Everything works with a controller too: Xbox controllers, and PlayStation contro
 | View | Create or Share | The mod's settings. In the list, the stick or d-pad moves, A (Cross) changes, B (Circle) closes. |
 | LT plus View | L2 plus Create or Share | Hear the list of buttons. |
 
+If you turn on the game's own option to swap the buttons, A and B (Cross and Circle) change places, and the mod's hints follow. A PlayStation controller used without Steam Input works too; the game then uses Circle to interact and Cross to go back, and the mod's hints say so.
+
 The mod tells Xbox and PlayStation controllers apart by their names. A PlayStation controller going through Steam Input looks like an Xbox one; if the mod names the wrong buttons, choose them in the settings (**Controller button names**).
 
 ## Settings

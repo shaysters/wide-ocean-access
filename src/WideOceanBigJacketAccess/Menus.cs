@@ -98,7 +98,7 @@ namespace WideOceanBigJacketAccess
             "Quick turn: tap s twice to turn around, or a or d twice for a smaller turn. Open the menu, or cancel: Escape. " +
             "For the mod's own keys, press h";
         private const string PadControlsText = "Move and turn, or select in menus: the left stick or the d-pad. Interact, or accept: {interact}. " +
-            "Quick turn: flick the stick back twice. Open the menu: the Menu button; cancel: {back}. " +
+            "Quick turn: hold the stick back and press {back} to turn around, or left or right for a smaller turn. Open the menu: {menu}; cancel: {back}. " +
             "For the mod's own buttons, press {help}";
 
         private static string Describe(BaseViewSelectable item, string value, bool full)

@@ -11,14 +11,14 @@ namespace WideOceanBigJacketAccess
     // frame they're pressed in ("virtual keys"), so every part of the mod works the same either way.
     // The mod also knows whether the keyboard or a controller was used last, and names the keys or
     // buttons of that one in everything it says.
-    [DefaultExecutionOrder(-100)]   // before the parts that read keys, so a button counts in the frame it's pressed
     internal class Controls : MonoBehaviour
     {
         public enum Btn { A, B, X, Y, LB, RB, LT, RT, View, Menu, LS, RS, Up, Down, Left, Right }
 
         public static bool UsingPad { get; private set; }
-        public static bool LtHeld => Has(Btn.LT, _now);
-        public static bool PressedNow(Btn b) { return Has(b, _now) && !Has(b, _before); }
+        public static bool LtHeld { get { Poll(); return Has(Btn.LT, _now); } }
+        public static bool HeldNow(Btn b) { Poll(); return Has(b, _now); }
+        public static bool PressedNow(Btn b) { Poll(); return Has(b, _now) && !Has(b, _before); }
 
         private static int _now, _before;          // a bit for each Btn
         private static Vector2 _stick;
@@ -33,33 +33,50 @@ namespace WideOceanBigJacketAccess
 
         // ---- What the rest of the mod asks ----
 
-        public static bool VirtualDown(KeyCode k) { return _virtualFrame == Time.frameCount && Virtual.Contains(k); }
+        public static bool VirtualDown(KeyCode k) { Poll(); return Virtual.Contains(k); }
         public static bool VirtualHeld(KeyCode k)
         {
-            if (_virtualFrame != Time.frameCount) return false;
+            Poll();
             if (k == KeyCode.LeftShift) return _vShift;
             if (k == KeyCode.LeftControl) return _vCtrl;
             return Virtual.Contains(k);
         }
 
         // The stick or the d-pad is pushed: auto-walk stops for that, as for the walking keys.
-        public static bool Moving => _stick.sqrMagnitude > 0.25f || Has(Btn.Up, _now) || Has(Btn.Down, _now) || Has(Btn.Left, _now) || Has(Btn.Right, _now);
+        public static bool Moving { get { Poll(); return _stick.sqrMagnitude > 0.25f || Has(Btn.Up, _now) || Has(Btn.Down, _now) || Has(Btn.Left, _now) || Has(Btn.Right, _now); } }
+
+        // The game's own interact button was pressed (A, or B with its buttons swapped; on a PlayStation
+        // controller without Steam, Circle or Square, or Cross swapped).
+        public static bool InteractPressed { get { Poll(); return RawSony ? (Swapped ? PressedNow(Btn.A) : PressedNow(Btn.B) || PressedNow(Btn.X)) : (Swapped ? PressedNow(Btn.B) : PressedNow(Btn.A)); } }
 
         // ---- Reading the controller ----
 
-        private void Update()
+        private void Update() { Poll(); }
+
+        // Read once a frame, by whichever part of the mod asks first, so the order the parts run in doesn't matter.
+        private static int _polled = -1;
+        private static bool _stickOut, _seen;
+        private static void Poll()
         {
+            if (_polled == Time.frameCount) return;
+            _polled = Time.frameCount;
             try
             {
                 _before = _now;
                 Read(out _now, out _stick);
-                bool pressed = (_now & ~_before) != 0 || _stick.sqrMagnitude > 0.25f;
+                bool stickOut = _stick.sqrMagnitude > 0.25f;
+                bool pressed = _seen && ((_now & ~_before) != 0 || (stickOut && !_stickOut));   // a drifting stick doesn't count
+                _stickOut = stickOut; _seen = _kind != "none";
                 if (pressed && Focused) UsingPad = true;
                 else if (In.KeyboardUsed()) UsingPad = false;
                 MakeVirtual();
             }
             catch (Exception e) { Plugin.Log.LogError("Controls: " + e); }
         }
+
+        // The game's "swap buttons" option.
+        private static bool Swapped { get { try { return Turnfollow.LPEngine.Inputs.BaseInputManager.InvertInputButtons; } catch (Exception) { return false; } } }
+        private static bool RawSony => _slot < 0 && _sony;
 
         private static bool Focused
         {
@@ -72,6 +89,7 @@ namespace WideOceanBigJacketAccess
             }
         }
 
+        private static string _kind = "none";
         private static float _scanAt;
         private static int _slot = -1;
 
@@ -90,7 +108,9 @@ namespace WideOceanBigJacketAccess
                 for (int i = 0; i < 4 && _slot < 0; i++) if (XInput(i, ref bits, ref stick)) _slot = i;
                 _sony = Array.Exists(In.JoystickNames(), n => IsSony(n));
             }
-            if (_slot < 0 && _sony) Raw(ref bits);
+            if (_slot < 0 && _sony) { Raw(ref bits); stick = new Vector2(In.Axis("Horizontal_Controller"), In.Axis("Vertical_Controller")); }   // the left stick only: other axes of these controllers are triggers that rest at -1
+            string kind = _slot >= 0 ? "Xbox-style (XInput)" + (_sony ? ", PlayStation by name" : "") : _sony ? "PlayStation, read directly" : "none";
+            if (kind != _kind) { _kind = kind; Plugin.Log.LogInfo("Controller: " + kind); }
         }
 
         private static bool IsSony(string n)
@@ -101,12 +121,14 @@ namespace WideOceanBigJacketAccess
         }
 
         // A PlayStation controller as Unity sees it directly.
-        private static readonly int[] RawSony = { 1, 2, 0, 3, 4, 5, 6, 7, 8, 9, 10, 11 };   // A=Cross, B=Circle, X=Square, Y=Triangle, LB=L1, RB=R1, LT=L2, RT=R2, View=Share, Menu=Options, LS=L3, RS=R3
+        private static readonly int[] RawButtons = { 1, 2, 0, 3, 4, 5, 6, 7, 8, 9, 10, 11 };   // A=Cross, B=Circle, X=Square, Y=Triangle, LB=L1, RB=R1, LT=L2, RT=R2, View=Share, Menu=Options, LS=L3, RS=R3
         private static void Raw(ref int bits)
         {
-            for (int b = 0; b < RawSony.Length; b++)
-                if (In.Held(KeyCode.JoystickButton0 + RawSony[b])) bits |= 1 << b;
+            for (int b = 0; b < RawButtons.Length; b++)
+                if (In.RawHeld(KeyCode.JoystickButton0 + RawButtons[b])) bits |= 1 << b;
         }
+
+
 
         [StructLayout(LayoutKind.Sequential)]
         private struct XState { public uint Packet; public ushort Buttons; public byte LeftTrigger, RightTrigger; public short LX, LY, RX, RY; }
@@ -177,10 +199,13 @@ namespace WideOceanBigJacketAccess
         // ---- The game mustn't also act on the mod's buttons ----
 
         // X is one of the game's interact buttons, and with LT held, A and B are the mod's.
-        public static bool BlockInteract => LtHeld || (PressedNow(Btn.X) && !PressedNow(Btn.A)) || SettingsMenu.HoldsKeys;
-        public static bool BlockBack => LtHeld || SettingsMenu.HoldsKeys;
+        // X (Square) is one of the game's interact buttons, or with its buttons swapped one of its back
+        // buttons, so the game ignores both while it's held. Held, not pressed: XInput can see a press a frame
+        // before the game does.
+        public static bool BlockInteract => LtHeld || HeldNow(Btn.X) || SettingsMenu.HoldsKeys;
+        public static bool BlockBack => LtHeld || HeldNow(Btn.X) || SettingsMenu.HoldsKeys;
         // The game opens its menu with the right stick click (Xbox) or R2 (PlayStation) as well as Menu.
-        public static bool BlockStart => LtHeld || ((PressedNow(Btn.RS) || PressedNow(Btn.RT)) && !PressedNow(Btn.Menu)) || SettingsMenu.HoldsKeys;
+        public static bool BlockStart => LtHeld || ((HeldNow(Btn.RS) || HeldNow(Btn.RT)) && !HeldNow(Btn.Menu)) || SettingsMenu.HoldsKeys;
 
         // ---- Names ----
 
@@ -203,6 +228,10 @@ namespace WideOceanBigJacketAccess
             }
         }
 
+        // The game's interact and back buttons, which its "swap buttons" option exchanges.
+        public static string InteractName => RawSony ? (Swapped ? "Cross" : "Circle") : Name(Swapped ? Btn.B : Btn.A);
+        public static string BackName => RawSony ? (Swapped ? "Circle" : "Cross") : Name(Swapped ? Btn.A : Btn.B);
+
         private static string With(Btn b) { return Name(Btn.LT) + " plus " + Name(b); }
 
         // Fills in {interact}, {list} and the rest with the keys or the buttons in use.
@@ -211,8 +240,8 @@ namespace WideOceanBigJacketAccess
             if (string.IsNullOrEmpty(text) || text.IndexOf('{') < 0) return text;
             bool p = UsingPad;
             return text
-                .Replace("{interact}", p ? Name(Btn.A) : "Space")
-                .Replace("{back}", p ? Name(Btn.B) : "Escape")
+                .Replace("{interact}", p ? InteractName : "Space")
+                .Replace("{back}", p ? BackName : "Escape")
                 .Replace("{look}", p ? "Left and Right on the stick" : "Left and Right")
                 .Replace("{list}", p ? Name(Btn.RB) : "Page Down")
                 .Replace("{category}", p ? With(Btn.RB) : "Control with Page Down")
@@ -224,12 +253,13 @@ namespace WideOceanBigJacketAccess
                 .Replace("{where}", p ? With(Btn.RS) : "z")
                 .Replace("{repeat}", p ? Name(Btn.RS) : "r")
                 .Replace("{help}", p ? With(Btn.View) : "h")
+                .Replace("{menu}", p ? Name(Btn.Menu) : "Escape")
                 .Replace("{steer}", p ? "the stick" : "the arrow keys");
         }
 
         public static string PadHelp()
         {
-            return "Buttons. Hold " + Name(Btn.LT) + " for the second use of a button. Walk and turn with the left stick or the d-pad. " + Name(Btn.A) + ": talk, pick up, select, or next line. " + Name(Btn.B) + ": back. " + Name(Btn.Menu) + ": pause menu. " +
+            return "Buttons. Hold " + Name(Btn.LT) + " for the second use of a button. Walk and turn with the left stick or the d-pad; to turn around, hold the stick back and press " + BackName + ". " + InteractName + ": talk, pick up, select, or next line. " + BackName + ": back. " + Name(Btn.Menu) + ": pause menu. " +
                 Name(Btn.RB) + " and " + Name(Btn.LB) + ": what's around you; in a conversation, later and earlier lines. " + Name(Btn.LT) + " plus " + Name(Btn.RB) + " or " + Name(Btn.LB) + ": people, things, goals or scenery. " +
                 Name(Btn.RT) + ": face it. " + Name(Btn.Y) + ": guide to it, on or off. " + With(Btn.Y) + ": walk there by itself; moving the stick stops it. " +
                 Name(Btn.X) + ": describe it, or whoever is speaking. " + With(Btn.X) + ": describe the place. " + Name(Btn.LS) + ": what to do here. " +

@@ -32,8 +32,9 @@ namespace WideOceanBigJacketAccess
             try
             {
                 foreach (KeyCode k in Moves) if (In.Held(k)) _movedAt = Time.unscaledTime;
+                if (Controls.Moving) _movedAt = Time.unscaledTime;
                 if (Current == null && _said != null && Time.unscaledTime - _goneAt > 1.5f) { _said = null; _saidLabel = null; }
-                if (Keys.Down(KeyCode.Space) || Keys.Down(KeyCode.E)) Pressed();
+                if (Keys.Down(KeyCode.Space) || Keys.Down(KeyCode.E) || (Keys.Free && !Controls.LtHeld && Controls.InteractPressed)) Pressed();
                 Tips();
             }
             catch (Exception e) { Plugin.Log.LogError("Prompts: " + e); }
@@ -141,7 +142,7 @@ namespace WideOceanBigJacketAccess
                     return pad ? "walk with the left stick; left and right turn you. {list} lists what's around you, {guide} guides you to it, and {walk} walks you there."
                                : "hold w or Up to walk, s or Down to step back, and a and d, or Left and Right, to turn. Page Down lists what's around you, g guides you to it, and Shift g walks you there.";
                 case QuickTurnPCTutorialView _:
-                    return pad ? "flick the stick back twice to turn around." : "tap s or Down twice to turn around. Tap Left or Right twice for a smaller turn.";
+                    return pad ? "hold the stick back and press {back} to turn around; left or right with {back} turns you a little." : "tap s or Down twice to turn around. Tap Left or Right twice for a smaller turn.";
                 case TurningCameraPcTutorialView _: return pad ? "left and right look at something else." : "Left and Right look at something else.";
                 case InteractionPcTutorialView _: return "press {interact} to interact.";
                 case DrinkBeerPcTutorialView _: return "with nothing in reach, press {interact} to sip your beer.";
