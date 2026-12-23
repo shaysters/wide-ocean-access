@@ -17,7 +17,7 @@ It works with the full game and with the free demo. It speaks through NVDA, JAWS
 1. Close the game if it's running.
 2. Download **WideOceanBigJacketAccessInstaller.exe** from the [latest release](https://github.com/shaysters/wide-ocean-access/releases/latest).
 3. Run it. It finds your Steam copies of the game and the demo by itself. If it can't, use the Browse button next to the game folder, and choose the folder that contains `Wide Ocean Big Jacket.exe` (or `Wide Ocean Big Jacket Demo.exe`).
-4. Choose **Install**. The installer also installs BepInEx, the mod loader the mod needs. To play both the game and the demo, install the mod in each.
+4. Choose **Install**. The installer asks which key layout you want: **Standard**, or **Laptop** for keyboards without Page Up, Page Down, Home and End (see [Laptop key layout](#laptop-key-layout)). It also installs BepInEx, the mod loader the mod needs. To play both the game and the demo, install the mod in each.
 5. Start the game as usual. The mod says "Wide Ocean Big Jacket Access loaded", with its version.
 
 If the installer won't start and mentions `VCRUNTIME140.dll`, install the [Microsoft Visual C++ Redistributable (x64)](https://aka.ms/vs/17/release/vc_redist.x64.exe) and try again.
@@ -28,7 +28,7 @@ The mod doesn't depend on Steam, so Windows copies from other stores, such as it
 
 ### Updating and uninstalling
 
-Keep the installer. Run it again to update to the newest version, or to uninstall. Close the game first. When a newer version is out, the mod says so on the title screen (you can turn that off in the settings).
+Keep the installer. Run it again to update to the newest version, or to uninstall. Updating from an older version asks the key layout question once. Close the game first. When a newer version is out, the mod says so on the title screen (you can turn that off in the settings).
 
 ### Installing by hand
 
@@ -42,7 +42,7 @@ C:\Program Files (x86)\Steam\steamapps\common\Wide Ocean Big Jacket\wide_ocean_b
 C:\Program Files (x86)\Steam\steamapps\common\Wide Ocean Big Jacket Demo\wide_ocean_big_jacket_demo_win
 ```
 
-To uninstall a manual install, delete the `BepInEx\plugins\WideOceanBigJacketAccess` folder and the files `WideOceanBigJacketAccess-README.md` and `WideOceanBigJacketAccess-CHANGELOG.md` from the game folder. To remove BepInEx as well, also delete the `BepInEx` folder, `winhttp.dll`, `doorstop_config.ini`, `.doorstop_version` and `changelog.txt`. The mod doesn't change any of the game's own files.
+To uninstall a manual install, delete the `BepInEx\plugins\WideOceanBigJacketAccess` folder and the `WideOceanBigJacketAccess-layouts` folder and the files `WideOceanBigJacketAccess-README.md` and `WideOceanBigJacketAccess-CHANGELOG.md` from the game folder. To remove BepInEx as well, also delete the `BepInEx` folder, `winhttp.dll`, `doorstop_config.ini`, `.doorstop_version` and `changelog.txt`. The mod doesn't change any of the game's own files.
 
 ## Playing
 
@@ -86,6 +86,18 @@ If you don't know what to do, press i. It says what the chapter wants from you, 
 | m | Open or close the mod's settings. |
 | h | Hear the list of keys. |
 
+### Laptop key layout
+
+For keyboards without Page Up, Page Down, Home and End, choose the laptop layout in the installer, or in the mod's settings (**Key layout**). Then:
+
+| Key | What it does |
+|---|---|
+| ' (apostrophe) and ; (semicolon) | What's around you: next and previous. With the binoculars: choose a bird. |
+| ] and [ | Change the category. |
+| Ctrl+Down and Ctrl+Up | In the settings list and the sound glossary: jump to the end and the start. |
+
+Every other key stays the same. The keys of both layouts work in either one; the layout decides which keys the mod's tips, hints and help name.
+
 ## Controller
 
 Everything works with a controller too: Xbox controllers, and PlayStation controllers (also through Steam Input or DS4Windows). Use whichever you like; the mod notices which you used last, and its tips, hints and help name the keys or the buttons to match. Hold LT (L2) for the second use of a button.
@@ -127,6 +139,7 @@ Press **m**. Up and Down move. Enter, Space, Left or Right changes a setting. Es
 - **Say the direction after turning** (on).
 - **How directions are given** (clock): clock positions ("2 o'clock", with 12 o'clock straight ahead), compass points ("north-east"), or words from where you face ("ahead on your right"). This changes the list, "where am I", "New:" and the guide.
 - **Guide beacon volume** (loud): quiet, medium or loud.
+- **Key layout** (standard): standard, with Page Down and Page Up, or laptop, with apostrophe and semicolon. The installer sets it to your answer; you can change it here any time.
 - **Controller button names** (automatic): automatic, Xbox or PlayStation.
 - **Announce available updates** (on): the mod asks GitHub for the latest version once each time the game starts; nothing else is sent.
 

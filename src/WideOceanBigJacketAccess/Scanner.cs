@@ -29,8 +29,8 @@ namespace WideOceanBigJacketAccess
                     _checkAt = Time.unscaledTime + 0.6f;
                     return;
                 }
-                if (Keys.Down(KeyCode.PageDown)) { if (Keys.Ctrl) Category(1); else Next(1); }
-                else if (Keys.Down(KeyCode.PageUp)) { if (Keys.Ctrl) Category(-1); else Next(-1); }
+                if (Keys.ListNext) { if (Keys.Ctrl) Category(1); else Next(1); }
+                else if (Keys.ListPrev) { if (Keys.Ctrl) Category(-1); else Next(-1); }
                 else if (Keys.Down(KeyCode.RightBracket)) Category(1);
                 else if (Keys.Down(KeyCode.LeftBracket)) Category(-1);
                 else if (Keys.Down(KeyCode.Slash)) Face();

@@ -35,9 +35,10 @@ namespace WideOceanBigJacketAccess
         public static readonly Setting Directions = new Setting("Directions", "How directions are given", 0, "clock, like 2 o'clock", "compass, like north-east", "words, like ahead on your right");
         public static readonly Setting Beacon = new Setting("Beacon", "Guide beacon volume", 2, "quiet", "medium", "loud");
         public static readonly Setting PadNames = new Setting("PadNames", "Controller button names", 0, "automatic", "Xbox", "PlayStation");
+        public static readonly Setting KeyLayout = new Setting("KeyLayout", "Key layout", 0, "standard, with Page Down and Page Up", "laptop, with apostrophe and semicolon");
         public static readonly Setting UpdateCheck = new Setting("UpdateCheck", "Announce available updates", 1, OffOn);
 
-        public static readonly List<Setting> All = new List<Setting> { Places, People, Happenings, Nearby, Names, Walls, Facing, Directions, Beacon, PadNames, UpdateCheck };
+        public static readonly List<Setting> All = new List<Setting> { Places, People, Happenings, Nearby, Names, Walls, Facing, Directions, Beacon, KeyLayout, PadNames, UpdateCheck };
 
         // Portraits already described, so each is described once.
         public static readonly HashSet<string> Met = new HashSet<string>();
@@ -48,21 +49,47 @@ namespace WideOceanBigJacketAccess
         // Kept outside the plugin folder, so reinstalling keeps it, and apart from the game's saves.
         private static string SettingsFile => Path.Combine(BepInEx.Paths.ConfigPath, "WideOceanBigJacketAccess-settings.txt");
 
+        // The installer's answer to "which key layout?", as a file it puts next to the mod
+        // ("standard" or "laptop"); none for a manual install.
+        private static string InstallerFile => Path.Combine(Path.GetDirectoryName(typeof(Settings).Assembly.Location), "keyboard-layout.txt");
+        // The installer's answer the last time the mod started, so a new answer (a fresh install,
+        // or the installer run again with the other layout) is used, and otherwise the setting chosen in the game stays.
+        private static string _installerSeen = "";
+
         public static void Load()
         {
+            try { ReadFile(); }
+            catch (Exception e) { Plugin.Log.LogWarning("Settings: can't read " + SettingsFile + ": " + e.Message); }
             try
+            {
+                string answer = File.Exists(InstallerFile) ? File.ReadAllText(InstallerFile).Trim().ToLowerInvariant() : "";
+                if ((answer == "standard" || answer == "laptop") && answer != _installerSeen)
+                {
+                    KeyLayout.Index = answer == "laptop" ? 1 : 0;
+                    _installerSeen = answer;
+                    Plugin.Log.LogInfo("Settings: key layout from the installer: " + answer);
+                    Save();
+                }
+            }
+            catch (Exception e) { Plugin.Log.LogWarning("Settings: can't read " + InstallerFile + ": " + e.Message); }
+        }
+
+        public static bool Laptop => KeyLayout.Index == 1;
+
+        private static void ReadFile()
+        {
             {
                 if (!File.Exists(SettingsFile)) return;
                 foreach (string line in File.ReadAllLines(SettingsFile))
                 {
                     int eq = line.IndexOf('=');
                     if (eq < 0) continue;
+                    if (line.StartsWith("Installer=")) { _installerSeen = line.Substring(10).Trim(); continue; }
                     if (line.StartsWith("Met=")) { Met.UnionWith(line.Substring(4).Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)); continue; }
                     Setting s = All.Find(x => x.Key == line.Substring(0, eq).Trim());
                     if (s != null && int.TryParse(line.Substring(eq + 1).Trim(), out int v) && v >= 0 && v < s.Values.Length) s.Index = v;
                 }
             }
-            catch (Exception e) { Plugin.Log.LogWarning("Settings: can't read " + SettingsFile + ": " + e.Message); }
         }
 
         public static void Save()
@@ -70,7 +97,7 @@ namespace WideOceanBigJacketAccess
 #if DEV_TOOLS
             if (Dev.Sandbox.On) return;   // tests never change the player's settings
 #endif
-            try { File.WriteAllLines(SettingsFile, All.ConvertAll(s => s.Key + "=" + s.Index).Concat(new[] { "Met=" + string.Join(",", Met.ToArray()) }).ToArray()); }
+            try { File.WriteAllLines(SettingsFile, All.ConvertAll(s => s.Key + "=" + s.Index).Concat(new[] { "Installer=" + _installerSeen, "Met=" + string.Join(",", Met.ToArray()) }).ToArray()); }
             catch (Exception e) { Plugin.Log.LogWarning("Settings: can't write " + SettingsFile + ": " + e.Message); }
         }
     }
@@ -98,10 +125,10 @@ namespace WideOceanBigJacketAccess
                 }
                 if (_glossary >= 0) { Glossary(); return; }
                 if (In.Down(KeyCode.Escape) || In.Down(KeyCode.M)) Close();
+                else if (In.Down(KeyCode.Home) || (Keys.Ctrl && In.Down(KeyCode.UpArrow))) { _at = 0; Read(); }
+                else if (In.Down(KeyCode.End) || (Keys.Ctrl && In.Down(KeyCode.DownArrow))) { _at = Settings.All.Count + 1; Read(); }
                 else if (In.Down(KeyCode.DownArrow)) Move(1);
                 else if (In.Down(KeyCode.UpArrow)) Move(-1);
-                else if (In.Down(KeyCode.Home)) { _at = 0; Read(); }
-                else if (In.Down(KeyCode.End)) { _at = Settings.All.Count + 1; Read(); }
                 else if (In.Down(KeyCode.LeftArrow)) Change(-1);
                 else if (In.Down(KeyCode.RightArrow) || In.Down(KeyCode.Return)
                          || In.Down(KeyCode.KeypadEnter) || In.Down(KeyCode.Space)) Change(1);
@@ -162,10 +189,10 @@ namespace WideOceanBigJacketAccess
             int n = Sounds.Names.Length, was = _glossary;
             if (In.Down(KeyCode.M)) { _glossary = -1; Sounds.Quiet(); Close(); return; }
             if (In.Down(KeyCode.Escape) || In.Down(KeyCode.LeftArrow) || In.Down(KeyCode.Backspace)) { _glossary = -1; Sounds.Quiet(); Read(); return; }
-            if (In.Down(KeyCode.DownArrow)) _glossary = (_glossary + 1) % n;
+            if (In.Down(KeyCode.Home) || (Keys.Ctrl && In.Down(KeyCode.UpArrow))) _glossary = 0;
+            else if (In.Down(KeyCode.End) || (Keys.Ctrl && In.Down(KeyCode.DownArrow))) _glossary = n - 1;
+            else if (In.Down(KeyCode.DownArrow)) _glossary = (_glossary + 1) % n;
             else if (In.Down(KeyCode.UpArrow)) _glossary = (_glossary + n - 1) % n;
-            else if (In.Down(KeyCode.Home)) _glossary = 0;
-            else if (In.Down(KeyCode.End)) _glossary = n - 1;
             else if (In.Down(KeyCode.RightArrow) || In.Down(KeyCode.Return) || In.Down(KeyCode.KeypadEnter) || In.Down(KeyCode.Space)) { Sounds.Example(_glossary); return; }
             else return;
             if (_glossary == was && n > 1) return;

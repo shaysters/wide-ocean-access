@@ -140,7 +140,7 @@ namespace WideOceanBigJacketAccess
             {
                 case MovementPcTutorialView _:
                     return pad ? "walk with the left stick; left and right turn you. {list} lists what's around you, {guide} guides you to it, and {walk} walks you there."
-                               : "hold w or Up to walk, s or Down to step back, and a and d, or Left and Right, to turn. Page Down lists what's around you, g guides you to it, and Shift g walks you there.";
+                               : "hold w or Up to walk, s or Down to step back, and a and d, or Left and Right, to turn. " + (Settings.Laptop ? "Apostrophe" : "Page Down") + " lists what's around you, g guides you to it, and Shift g walks you there.";
                 case QuickTurnPCTutorialView _:
                     return pad ? "hold the stick back and press {back} to turn around; left or right with {back} turns you a little." : "tap s or Down twice to turn around. Tap Left or Right twice for a smaller turn.";
                 case TurningCameraPcTutorialView _: return pad ? "left and right look at something else." : "Left and Right look at something else.";

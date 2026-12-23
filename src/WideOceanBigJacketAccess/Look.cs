@@ -184,12 +184,13 @@ namespace WideOceanBigJacketAccess
 
         private void Steer()
         {
-            if (Keys.Down(KeyCode.PageDown) || Keys.Down(KeyCode.PageUp))
+            bool next = Keys.ListNext, prev = !next && Keys.ListPrev;
+            if (next || prev)
             {
                 List<BirdwatchingInfo> l = All();
                 if (l.Count == 0) { Tell.Now("Nothing new to spot from here."); return; }
                 int at = l.IndexOf(_bird);
-                _bird = l[(at + (Keys.Down(KeyCode.PageDown) ? 1 : -1) + l.Count) % l.Count];
+                _bird = l[(at + (next ? 1 : -1) + l.Count) % l.Count];
                 Tell.Now(Way(_bird));
             }
             if (_bird == null || Traverse.Create(_bird).Field("_hasBeenSeen").GetValue<bool>()) _bird = All().FirstOrDefault();

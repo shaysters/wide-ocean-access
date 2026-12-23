@@ -5,6 +5,7 @@
 # (BepInEx 5 x64 itself is installed separately, by the installer or by hand):
 #   BepInEx/plugins/WideOceanBigJacketAccess/      the mod + Prism
 #   WideOceanBigJacketAccess-README.md, WideOceanBigJacketAccess-CHANGELOG.md
+#   WideOceanBigJacketAccess-layouts/   the installer's key layout answer, copied as keyboard-layout.txt
 
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
@@ -25,6 +26,8 @@ $files = [ordered]@{
     "lib\NOTICE"                                                     = "$mod/Prism/NOTICE"
     "README.md"                                                        = "WideOceanBigJacketAccess-README.md"
     "CHANGELOG.md"                                                     = "WideOceanBigJacketAccess-CHANGELOG.md"
+    "scripts\layouts\standard.txt"                                    = "WideOceanBigJacketAccess-layouts/standard.txt"
+    "scripts\layouts\laptop.txt"                                      = "WideOceanBigJacketAccess-layouts/laptop.txt"
 }
 $folders = [ordered]@{ "lib\prism_licenses" = "$mod/Prism/LICENSES" }
 
