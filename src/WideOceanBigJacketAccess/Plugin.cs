@@ -12,7 +12,7 @@ namespace WideOceanBigJacketAccess
     {
         public const string Id = "shaysters.wideoceanbigjacket.access";
         public const string Title = "Wide Ocean Big Jacket Access";
-        public const string Version = "1.2.0";
+        public const string Version = "1.2.1";
 
         internal static ManualLogSource Log;
         internal static string Folder;

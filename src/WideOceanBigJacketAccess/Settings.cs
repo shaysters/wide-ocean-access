@@ -58,8 +58,9 @@ namespace WideOceanBigJacketAccess
 
         public static void Load()
         {
+            bool read = true;
             try { ReadFile(); }
-            catch (Exception e) { Plugin.Log.LogWarning("Settings: can't read " + SettingsFile + ": " + e.Message); }
+            catch (Exception e) { read = false; Plugin.Log.LogWarning("Settings: can't read " + SettingsFile + ": " + e.Message); }
             try
             {
                 string answer = File.Exists(InstallerFile) ? File.ReadAllText(InstallerFile).Trim().ToLowerInvariant() : "";
@@ -68,7 +69,7 @@ namespace WideOceanBigJacketAccess
                     KeyLayout.Index = answer == "laptop" ? 1 : 0;
                     _installerSeen = answer;
                     Plugin.Log.LogInfo("Settings: key layout from the installer: " + answer);
-                    Save();
+                    if (read) Save();   // never write defaults over settings that couldn't be read
                 }
             }
             catch (Exception e) { Plugin.Log.LogWarning("Settings: can't read " + InstallerFile + ": " + e.Message); }
@@ -78,17 +79,15 @@ namespace WideOceanBigJacketAccess
 
         private static void ReadFile()
         {
+            if (!File.Exists(SettingsFile)) return;
+            foreach (string line in File.ReadAllLines(SettingsFile))
             {
-                if (!File.Exists(SettingsFile)) return;
-                foreach (string line in File.ReadAllLines(SettingsFile))
-                {
-                    int eq = line.IndexOf('=');
-                    if (eq < 0) continue;
-                    if (line.StartsWith("Installer=")) { _installerSeen = line.Substring(10).Trim(); continue; }
-                    if (line.StartsWith("Met=")) { Met.UnionWith(line.Substring(4).Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)); continue; }
-                    Setting s = All.Find(x => x.Key == line.Substring(0, eq).Trim());
-                    if (s != null && int.TryParse(line.Substring(eq + 1).Trim(), out int v) && v >= 0 && v < s.Values.Length) s.Index = v;
-                }
+                int eq = line.IndexOf('=');
+                if (eq < 0) continue;
+                if (line.StartsWith("Installer=")) { _installerSeen = line.Substring(10).Trim(); continue; }
+                if (line.StartsWith("Met=")) { Met.UnionWith(line.Substring(4).Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)); continue; }
+                Setting s = All.Find(x => x.Key == line.Substring(0, eq).Trim());
+                if (s != null && int.TryParse(line.Substring(eq + 1).Trim(), out int v) && v >= 0 && v < s.Values.Length) s.Index = v;
             }
         }
 
@@ -186,7 +185,7 @@ namespace WideOceanBigJacketAccess
 
         private void Glossary()
         {
-            int n = Sounds.Names.Length, was = _glossary;
+            int n = Sounds.Names.Length;
             if (In.Down(KeyCode.M)) { _glossary = -1; Sounds.Quiet(); Close(); return; }
             if (In.Down(KeyCode.Escape) || In.Down(KeyCode.LeftArrow) || In.Down(KeyCode.Backspace)) { _glossary = -1; Sounds.Quiet(); Read(); return; }
             if (In.Down(KeyCode.Home) || (Keys.Ctrl && In.Down(KeyCode.UpArrow))) _glossary = 0;
@@ -195,7 +194,6 @@ namespace WideOceanBigJacketAccess
             else if (In.Down(KeyCode.UpArrow)) _glossary = (_glossary + n - 1) % n;
             else if (In.Down(KeyCode.RightArrow) || In.Down(KeyCode.Return) || In.Down(KeyCode.KeypadEnter) || In.Down(KeyCode.Space)) { Sounds.Example(_glossary); return; }
             else return;
-            if (_glossary == was && n > 1) return;
             Tell.Now(Entry(_glossary));
             Sounds.Example(_glossary);
         }

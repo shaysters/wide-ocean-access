@@ -1,12 +1,8 @@
-### Added
-
-- A laptop key layout, for keyboards without Page Up, Page Down, Home and End. Apostrophe and semicolon go through what's around you (and choose a bird with the binoculars), and ] and [ change the category. The tips, hints and help then name these keys.
-- The installer asks which key layout you want. Updating from an older version asks once. You can change it any time in the mod's settings (**Key layout**).
-- Ctrl+Up and Ctrl+Down jump to the start and the end of the settings list and the sound glossary, like Home and End.
-
 ### Fixed
 
-- The installer could refuse to install the mod, saying the game "isn't supported on Windows here". The game's description for the installer now names the folder where the game keeps its saves. The installer only needs to know it; it never changes your saves.
+- With the binoculars, choosing the next or previous bird could skip a bird, or not lead back to the one before, while birds were flying around. The birds now keep their order until you put the binoculars down.
+- In the sound glossary, Ctrl+Up at the first sound and Ctrl+Down at the last one said nothing. They now read the sound again, as in the settings list. The same goes for Home and End.
+- If the mod's settings couldn't be read when the game started, the installer's key layout answer could replace all of them with the defaults.
 
 - Join the Discord to chat, get help or report problems: <https://discord.gg/KNDXhztGGK>
 - Support shaysters on Ko-fi: <https://ko-fi.com/shaysters>

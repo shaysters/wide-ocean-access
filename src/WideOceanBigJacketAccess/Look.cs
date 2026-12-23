@@ -122,6 +122,9 @@ namespace WideOceanBigJacketAccess
         private BirdwatchingController _glasses;
         private float _searchAt, _beepAt;
         private BirdwatchingInfo _bird, _shown;
+        // The birds to choose from, in an order that stays the same while the binoculars are up,
+        // so next and previous reach every bird and lead back to the one before.
+        private readonly List<BirdwatchingInfo> _order = new List<BirdwatchingInfo>();
         private int _line = -1;
         private string _text = "";
 
@@ -137,7 +140,7 @@ namespace WideOceanBigJacketAccess
                 bool on = _glasses.IsBirdwatching;
                 if (on != Looking)
                 {
-                    Looking = on; _bird = null; _shown = null; _line = -1; _text = "";
+                    Looking = on; _order.Clear(); _bird = null; _shown = null; _line = -1; _text = "";
                     if (on)
                     {
                         List<BirdwatchingInfo> all = All();
@@ -187,10 +190,15 @@ namespace WideOceanBigJacketAccess
             bool next = Keys.ListNext, prev = !next && Keys.ListPrev;
             if (next || prev)
             {
-                List<BirdwatchingInfo> l = All();
-                if (l.Count == 0) { Tell.Now("Nothing new to spot from here."); return; }
-                int at = l.IndexOf(_bird);
-                _bird = l[(at + (next ? 1 : -1) + l.Count) % l.Count];
+                List<BirdwatchingInfo> now = All();
+                _order.RemoveAll(b => !now.Contains(b));
+                _order.AddRange(now.Where(b => !_order.Contains(b)).ToList());
+                if (_order.Count == 0) { Tell.Now("Nothing new to spot from here."); return; }
+                int at = _order.IndexOf(_bird);
+                _bird = _order[at < 0 ? (next ? 0 : _order.Count - 1) : (at + (next ? 1 : -1) + _order.Count) % _order.Count];
+#if DEV_TOOLS
+                Plugin.Log.LogInfo("BIRD " + _bird.GetInstanceID() + ", " + (_order.IndexOf(_bird) + 1) + " of " + _order.Count + "; by view: " + (now.IndexOf(_bird) + 1));
+#endif
                 Tell.Now(Way(_bird));
             }
             if (_bird == null || Traverse.Create(_bird).Field("_hasBeenSeen").GetValue<bool>()) _bird = All().FirstOrDefault();
