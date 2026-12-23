@@ -53,7 +53,10 @@ jobs:
       loadstone-ref: ${{ inputs.loadstone-ref }}
 
   publish:
-    needs: installers
+    needs: [check, installers]
+    # The shared builder also makes a macOS installer, which this Windows mod doesn't use. Don't let
+    # that part hold up a release; without the Windows installer, the download below fails and nothing is published.
+    if: ${{ !cancelled() && needs.check.result == 'success' }}
     runs-on: windows-latest
     defaults:
       run:
