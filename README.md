@@ -28,7 +28,7 @@ The mod doesn't depend on Steam, so Windows copies from other stores, such as it
 
 ### Updating and uninstalling
 
-Keep the installer. Run it again to update to the newest version, or to uninstall. Updating from an older version asks the key layout question once. Close the game first. When a newer version is out, the mod says so on the title screen (you can turn that off in the settings).
+Keep the installer. Run it again to update to the newest version, or to uninstall. It asks for the key layout again, with **Keep the layout you use now** already selected. Close the game first. When a newer version is out, the mod says so on the title screen (you can turn that off in the settings).
 
 ### Installing by hand
 
@@ -42,7 +42,7 @@ C:\Program Files (x86)\Steam\steamapps\common\Wide Ocean Big Jacket\wide_ocean_b
 C:\Program Files (x86)\Steam\steamapps\common\Wide Ocean Big Jacket Demo\wide_ocean_big_jacket_demo_win
 ```
 
-To uninstall a manual install, delete the `BepInEx\plugins\WideOceanBigJacketAccess` folder and the `WideOceanBigJacketAccess-layouts` folder and the files `WideOceanBigJacketAccess-README.md` and `WideOceanBigJacketAccess-CHANGELOG.md` from the game folder. To remove BepInEx as well, also delete the `BepInEx` folder, `winhttp.dll`, `doorstop_config.ini`, `.doorstop_version` and `changelog.txt`. The mod doesn't change any of the game's own files.
+To uninstall a manual install, delete the `BepInEx\plugins\WideOceanBigJacketAccess` folder and the files `WideOceanBigJacketAccess-README.md` and `WideOceanBigJacketAccess-CHANGELOG.md` from the game folder. To remove BepInEx as well, also delete the `BepInEx` folder, `winhttp.dll`, `doorstop_config.ini`, `.doorstop_version` and `changelog.txt`. The mod doesn't change any of the game's own files.
 
 ## Playing
 
@@ -50,8 +50,9 @@ The story is told in short chapters. In most of them you walk around a small pla
 
 - **A new place:** when you can move, you hear a description of the place and what's around you: "Around you: Brad, ahead, 4 metres; Picnic table, 2 o'clock, 7 metres". Directions are like a clock: 12 is ahead, 3 is right, 6 is behind you. When the story adds something new, you hear that too.
 - **What's around you:** Page Down and Page Up go through the people, things and goals near you, nearest first, without moving. Control with Page Down and Page Up picks a category: everything to do, people, things, goals or scenery. Scenery, such as the trailer or the picnic table, has its own list only, since there's nothing to use there; it's for knowing what's around. x describes what you picked.
-- **The guide:** press g to be led to what you picked, or to the nearest thing that matters. You do the walking. Beeps come from the direction of the next point on the way. A bright double tone means you face it, so walk; a plain beep on your left or right means turn that way; a low beep means it's behind you. Two rising notes mean you've reached a point where the way bends, and the mod says the new direction. Three rising notes mean you've arrived. If you leave the way, the guide finds a new one from where you are.
-- **Auto-walk:** Shift+g walks you to what you picked, or to the nearest thing that matters, along the same way the guide would take. You hear "Walking to" and then what's in reach when you get there. Any walking or turning key, Escape, or Shift+g again stops it, and so does anyone starting to talk.
+- **The guide:** press g to be led to what you picked, or to the nearest thing that matters. You do the walking. Beeps come from the direction of the next point on the way. A bright double tone means you face it, so walk; a plain beep on your left or right means turn that way; a low beep means it's behind you. Two rising notes mean you've reached a point where the way bends, and the mod says the new direction. Three rising notes mean you've arrived. If you leave the way, the guide finds a new one from where you are. When something comes into reach where the guide leads, turning and walking stop there by themselves; let go of the key, or keep holding it for a moment, to go on.
+- **Just out of reach:** if you turn or walk past something, or stand right at it but face another way, press Space and the mod says where it is. Press / to face it.
+- **Auto-walk:** Shift+g walks you to what you picked, or to the nearest thing that matters, along the same way the guide would take. You hear "Walking to" and then what's in reach when you get there. Any walking or turning key, Escape, or Shift+g again stops it, and so does anyone starting to talk. Opening the mod settings or the pause menu only holds it up until you close them.
 - **A quicker way to turn:** slash turns you to face the next point, or what you picked.
 - **Walking into something:** you hear a thud, what's in the way and which side is clear. If you ever get stuck, Backspace puts you back at the last spot where you walked freely.
 - **Interacting:** when something is in reach, its name is read. Press Space.
@@ -100,7 +101,7 @@ Every other key stays the same. The keys of both layouts work in either one; the
 
 ## Controller
 
-Everything works with a controller too: Xbox controllers, and PlayStation controllers (also through Steam Input or DS4Windows). Use whichever you like; the mod notices which you used last, and its tips, hints and help name the keys or the buttons to match. Hold LT (L2) for the second use of a button.
+Everything works with a controller too: Xbox controllers, and PlayStation controllers through Steam Input or DS4Windows. Use whichever you like; the mod notices which you used last, and its tips, hints and help name the keys or the buttons to match. Hold LT (L2) for the second use of a button.
 
 | Xbox | PlayStation | What it does |
 |---|---|---|
@@ -122,7 +123,7 @@ Everything works with a controller too: Xbox controllers, and PlayStation contro
 | View | Create or Share | The mod's settings. In the list, the stick or d-pad moves, A (Cross) changes, B (Circle) closes. |
 | LT plus View | L2 plus Create or Share | Hear the list of buttons. |
 
-If you turn on the game's own option to swap the buttons, A and B (Cross and Circle) change places, and the mod's hints follow. A PlayStation controller used without Steam Input works too; the game then uses Circle to interact and Cross to go back, and the mod's hints say so.
+The game can only use controllers it knows. A DualSense (PlayStation 5) isn't one of them: start the game from Steam with Steam Input turned on for the controller, or use DS4Windows. If you press a button on a controller the game can't use, the mod tells you. An older DualShock 4 may also work by itself.
 
 The mod tells Xbox and PlayStation controllers apart by their names. A PlayStation controller going through Steam Input looks like an Xbox one; if the mod names the wrong buttons, choose them in the settings (**Controller button names**).
 
@@ -139,7 +140,7 @@ Press **m**. Up and Down move. Enter, Space, Left or Right changes a setting. Es
 - **Say the direction after turning** (on).
 - **How directions are given** (clock): clock positions ("2 o'clock", with 12 o'clock straight ahead), compass points ("north-east"), or words from where you face ("ahead on your right"). This changes the list, "where am I", "New:" and the guide.
 - **Guide beacon volume** (loud): quiet, medium or loud.
-- **Key layout** (standard): standard, with Page Down and Page Up, or laptop, with apostrophe and semicolon. The installer sets it to your answer; you can change it here any time.
+- **Key layout** (standard): standard, with Page Down and Page Up, or laptop, with apostrophe and semicolon. You can choose it here or in the installer; the last choice counts.
 - **Controller button names** (automatic): automatic, Xbox or PlayStation.
 - **Announce available updates** (on): the mod asks GitHub for the latest version once each time the game starts; nothing else is sent.
 

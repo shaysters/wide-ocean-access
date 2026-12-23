@@ -21,6 +21,13 @@ namespace WideOceanBigJacketAccess
                 _voices[i].spatialBlend = 0f; _voices[i].playOnAwake = false;
                 _voices[i].ignoreListenerPause = true;
             }
+            Make();
+            // Plugging in a headset empties sounds made in code: make them again.
+            AudioSettings.OnAudioConfigurationChanged += changed => { try { Make(); } catch (Exception e) { Plugin.Log.LogError("Sounds: " + e); } };
+        }
+
+        private static void Make()
+        {
             _ahead = Tone("ahead", 0.09f, t => Sine(t, 880f) + 0.3f * Sine(t, 1760f));
             _behind = Tone("behind", 0.11f, t => Sine(t, 440f));
             _line = Tone("line", 0.07f, t => Sine(t, 1320f) + 0.4f * Sine(t, 2640f));

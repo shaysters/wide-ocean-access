@@ -19,7 +19,7 @@ namespace WideOceanBigJacketAccess
         // The label in reach, null when there's none.
         public static string Current { get; private set; }
 
-        private static Interactable _said;
+        private static Interactable _said, _last;
         private static string _saidLabel;
         private static float _goneAt;
         private static int _taught;
@@ -43,8 +43,19 @@ namespace WideOceanBigJacketAccess
         // Space or e with nothing in reach does nothing in the game, so say so.
         private static void Pressed()
         {
-            if (!World.Walking || Current != null || Dialogue.Active || Menus.Open || Birds.Looking || Time.unscaledTime - _goneAt < 1f) return;
+            if (!World.Walking || Current != null || Dialogue.Active || Menus.Open || Birds.Looking || Time.unscaledTime - _goneAt < 0.25f) return;
             var moves = World.Root != null ? World.Root.GetComponentInChildren<WithAmbientPlayerAnimationController>() : null;
+            if (moves is BirdwatchingAmbientAnimationController && moves.AmbientAnimationAvailable()) return;   // up go the binoculars
+            // Turned or walked past it a moment ago.
+            if (_last != null && _last.isActiveAndEnabled && _last.CanInteract() && World.Flat(_last.transform.position - World.Motor.transform.position).magnitude < 4f && Time.unscaledTime - _goneAt < 8f)
+            {
+                Target t = Scanner.Select(_last);
+                if (t != null) { Tell.Now(Controls.F(t.Name + " is just out of reach, " + World.Way(World.Bearing(World.FacePoint(t))) + ". Press {face} to face it.")); return; }
+            }
+            if (Time.unscaledTime - _goneAt < 1f) return;
+            // Standing right at something, but turned away from it.
+            Target near = World.Targets().Where(o => (o.Interactable != null || o.Litter) && o.Kind != Kind.Goal && o.Kind != Kind.Scenery && World.InReach(o, World.Motor.transform.position)).OrderBy(o => World.Flat(o.Position - World.Motor.transform.position).sqrMagnitude).FirstOrDefault();
+            if (near != null) { Scanner.Select(near); Tell.Now(Controls.F(near.Name + " is just out of reach, " + World.Way(World.Bearing(World.FacePoint(near))) + ". Press {face} to face it.")); return; }
             if (moves != null && moves.AmbientAnimationAvailable()) return;   // the character's own little move
             Tell.Now(_nothingTold++ == 0 ? Controls.F("Nothing in reach to use. {list} lists what's around you; {todo} says what to do here.") : "Nothing in reach to use.");
         }
@@ -78,7 +89,7 @@ namespace WideOceanBigJacketAccess
                 Current = null;
                 return;
             }
-            Current = label;
+            Current = label; _last = thing;
             if (Dialogue.Active) return;
             // The game sends the same label again after a pause, or as the ray flickers.
             if (thing == _said && label == _saidLabel) return;
@@ -90,7 +101,7 @@ namespace WideOceanBigJacketAccess
                 // It comes at once while walking or looking, but doesn't cut off a description
                 // when it only turned up because a scene began.
                 string say = "In reach: " + End(label) + (_taught++ < 3 ? Controls.F(" Press {interact}.") : "");
-                if (Time.unscaledTime - _movedAt < 1f) Tell.Now(say); else Tell.Queue(say);
+                if (Time.unscaledTime - _movedAt < 1f) Tell.Gently(say); else Tell.Queue(say);
             }
         }
 

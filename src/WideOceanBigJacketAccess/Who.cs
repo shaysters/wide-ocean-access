@@ -25,7 +25,7 @@ namespace WideOceanBigJacketAccess
                 if (Time.unscaledTime < _next) return;
                 _next = Time.unscaledTime + 0.25f;
                 if (!World.Walking) { _since = Time.unscaledTime; return; }
-                string now = Name(), scene = World.SceneName;
+                string now = Name(), scene = World.Visit;
                 if (now.Length == 0) return;
                 if (now + scene != _new) { _new = now + scene; _since = Time.unscaledTime; _count = Tell.Count; return; }
                 if (now == _is && scene == _scene) return;

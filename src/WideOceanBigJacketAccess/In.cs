@@ -11,7 +11,6 @@ namespace WideOceanBigJacketAccess
         private static readonly Func<KeyCode, bool> DownNow, HeldNow;
         private static readonly Func<bool> AnyDown;
         private static readonly Func<string[]> Names;
-        private static readonly Func<string, float> AxisNow;
 
         static In()
         {
@@ -20,7 +19,6 @@ namespace WideOceanBigJacketAccess
             DownNow = (Func<KeyCode, bool>)Delegate.CreateDelegate(typeof(Func<KeyCode, bool>), AccessTools.Method(t, "GetKeyDown", one));
             HeldNow = (Func<KeyCode, bool>)Delegate.CreateDelegate(typeof(Func<KeyCode, bool>), AccessTools.Method(t, "GetKey", one));
             AnyDown = (Func<bool>)Delegate.CreateDelegate(typeof(Func<bool>), AccessTools.PropertyGetter(t, "anyKeyDown"));
-            AxisNow = (Func<string, float>)Delegate.CreateDelegate(typeof(Func<string, float>), AccessTools.Method(t, "GetAxisRaw", new[] { typeof(string) }));
             Names = (Func<string[]>)Delegate.CreateDelegate(typeof(Func<string[]>), AccessTools.Method(t, "GetJoystickNames"));
         }
 
@@ -51,9 +49,15 @@ namespace WideOceanBigJacketAccess
             return !DownNow(KeyCode.Mouse0) && !DownNow(KeyCode.Mouse1) && !DownNow(KeyCode.Mouse2);
         }
 
-        // The controller itself, without the mod's buttons-as-keys.
-        public static bool RawHeld(KeyCode k) { return HeldNow(k); }
-        public static float Axis(string name) { try { return AxisNow(name); } catch (Exception) { return 0f; } }
+        // Any button of a controller, also one the game itself can't use.
+        public static bool JoystickPressed()
+        {
+#if DEV_TOOLS
+            if (Dev.Sandbox.On) return Dev.FakeButtons.Strange;
+#endif
+            for (KeyCode k = KeyCode.JoystickButton0; k <= KeyCode.JoystickButton19; k++) if (DownNow(k)) return true;
+            return false;
+        }
 
         public static string[] JoystickNames() { try { return Names() ?? new string[0]; } catch (Exception) { return new string[0]; } }
     }

@@ -12,7 +12,7 @@ namespace WideOceanBigJacketAccess
     {
         public const string Id = "shaysters.wideoceanbigjacket.access";
         public const string Title = "Wide Ocean Big Jacket Access";
-        public const string Version = "1.2.1";
+        public const string Version = "1.2.2";
 
         internal static ManualLogSource Log;
         internal static string Folder;
@@ -25,13 +25,15 @@ namespace WideOceanBigJacketAccess
             Log = Logger;
             Folder = Path.GetDirectoryName(typeof(Plugin).Assembly.Location);
             PrismOutput.Start(Folder);
+#if DEV_TOOLS
+            Dev.Sandbox.Start();   // before anything reads a save or the settings
+#endif
             Settings.Load();
 
             // The mod's parts live on an object of their own, so a scene change can't take them away.
             var host = new GameObject("WideOceanBigJacketAccess") { hideFlags = HideFlags.HideAndDontSave };
             DontDestroyOnLoad(host);
 #if DEV_TOOLS
-            Dev.Sandbox.Start();   // before anything reads a save
             host.AddComponent<Dev.TestDriver>();
 #endif
             SafePatch.All(new Harmony(Id), typeof(Plugin).Assembly, Log);

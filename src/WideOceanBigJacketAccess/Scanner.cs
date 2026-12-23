@@ -88,12 +88,22 @@ namespace WideOceanBigJacketAccess
             return Selected = Sorted(World.Targets()).FirstOrDefault();
         }
 
+        // The thing that has just slipped out of reach becomes the one that / faces and g leads to.
+        public static Target Select(Turnfollow.LPEngine.Interactables.Interactable x)
+        {
+            Target t = World.Targets().FirstOrDefault(o => o.Interactable == x || (o.Litter && x.transform.parent == o.At));
+            if (t != null) Selected = t;
+            return t;
+        }
+
+        public static void Select(Target t) { Selected = t; }
+
         private static void Face()
         {
             if (Guide.On) { Guide.FaceNext(); return; }
             Target t = Pick();
             if (t == null) { Tell.Now("Nothing to face."); return; }
-            Walk.TurnTo(t.Position);
+            Walk.TurnTo(World.FacePoint(t));
             Tell.Now("Facing " + t.Name + ", " + World.Metres(World.Flat(t.Position - World.Motor.transform.position).magnitude) + ".");
         }
 
@@ -127,11 +137,11 @@ namespace WideOceanBigJacketAccess
         // Says what's here when a chapter starts, and what the story adds afterwards.
         private void Watch()
         {
-            string scene = World.SceneName;
+            string scene = World.Visit;
             List<Target> now = World.Targets();
             if (scene != _scene)
             {
-                _scene = scene; _sceneAt = Time.unscaledTime; _greeted = false; _known = now;
+                _scene = scene; _sceneAt = Time.unscaledTime; _greeted = false; _known = now; _recent.Clear();
                 Selected = null;
                 return;
             }

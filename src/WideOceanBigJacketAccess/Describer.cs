@@ -14,7 +14,7 @@ namespace WideOceanBigJacketAccess
     // a person after their first line, and things that happen without words.
     internal class Describer : MonoBehaviour
     {
-        private string _scene = "";
+        private string _visit = "";
         private float _since;
         private bool _told = true;
 
@@ -22,15 +22,15 @@ namespace WideOceanBigJacketAccess
         {
             try
             {
-                string scene = World.SceneName;
-                if (scene != _scene) { _scene = scene; _told = false; _since = 0; }
+                string visit = World.Visit;
+                if (visit != _visit) { _visit = visit; _told = false; _since = 0; }
                 if (_told) return;
                 bool free = World.Walking || (LookAround.Live != null && !Dialogue.Active && !Menus.Open && !GameManager.PAUSE.IsPaused() && !GameManager.TransitionManager.IsInTransition);
                 if (!free) { _since = 0; return; }
                 _since += Time.unscaledDeltaTime;
                 if (_since < 0.35f) return;
                 _told = true;
-                string place = Settings.Places.On ? DescriptionText.Place(scene) : null;
+                string place = Settings.Places.On ? DescriptionText.Place(World.SceneName) : null;
                 if (place != null) { Covered(place); Tell.Queue(place); }
             }
             catch (Exception e) { Plugin.Log.LogError("Describer: " + e); }

@@ -73,7 +73,7 @@ namespace WideOceanBigJacketAccess
         public static List<Target> Scenery()
         {
             string scenes = "";
-            for (int i = 0; i < SceneManager.sceneCount; i++) scenes += SceneManager.GetSceneAt(i).name + ",";
+            for (int i = 0; i < SceneManager.sceneCount; i++) scenes += SceneManager.GetSceneAt(i).handle + ",";
             if (scenes == _for && Time.unscaledTime - _at < 20f) return Here();
             _for = scenes; _at = Time.unscaledTime;
             Listed.Clear();
@@ -100,7 +100,7 @@ namespace WideOceanBigJacketAccess
         // Without another place loaded far below or above this one.
         private static List<Target> Here()
         {
-            return World.Motor == null ? new List<Target>(Listed) : Listed.FindAll(t => t.At != null && Mathf.Abs(t.Position.y - World.Motor.transform.position.y) < 40f);
+            return World.Motor == null ? new List<Target>(Listed) : Listed.FindAll(t => t.At != null && !World.Elsewhere(t.Position));
         }
 
         // ---- Places the story waits at without a label ----
@@ -133,7 +133,7 @@ namespace WideOceanBigJacketAccess
             new[] { "Book", "The book" }, new[] { "Forward", "The tent door" }, new[] { "LookTarget_Start", "Out through the tent window" },
             new[] { "Meryl", "Meryl" }, new[] { "Alan", "Alan" }, new[] { "FireWarning", "Fire danger sign" }, new[] { "Rattlesnakes", "Rattlesnake warning" },
             new[] { "Doily", "Fancy note" }, new[] { "OrangeFlyer", "Orange flyer" }, new[] { "Map", "Map of the park" }, new[] { "TornPaper", "Torn paper" }, new[] { "Pawprint", "Paw print poster" },
-            new[] { "Ranger", "Meryl" }, new[] { "Cloanne", "Cloanne" }, new[] { "HEADBACK", "The way back" }, new[] { "Fire", "The fire" },
+            new[] { "Ranger", "Meryl" }, new[] { "Cloanne", "Cloanne" }, new[] { "HEADBACK", "The way back" }, new[] { "OCEAN", "The sea" }, new[] { "Fire", "The fire" },
         };
 
         public static string View(Transform t)

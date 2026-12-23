@@ -1,5 +1,5 @@
 {
-  "manifestVersion": 1,
+  "manifestVersion": 3,
   "id": "wide-ocean-big-jacket-access",
   "name": "Wide Ocean Big Jacket Access",
   "description": "Screen reader and braille accessibility for Wide Ocean Big Jacket by Turnfollow, for the full game and the demo. Reads all dialogue, menus and signs, describes places, people and silent moments, lists what's around you, and guides you to it with sound and speech, so that the whole game can be played without sight.",
@@ -23,11 +23,16 @@
       "source": "release"
     }
   },
-  "options": [
+  "install": [
     {
-      "id": "keys",
-      "label": "Which key layout?",
-      "description": "You can change it later in the mod's settings in the game (press m).",
+      "step": "ask",
+      "id": "layout",
+      "when": {
+        "not": {
+          "fileExists": "${gameDir}/BepInEx/config/WideOceanBigJacketAccess-*"
+        }
+      },
+      "prompt": "Which key layout? You can change it later in the mod's settings in the game (press m).",
       "default": "standard",
       "choices": [
         {
@@ -39,9 +44,30 @@
           "label": "Laptop: apostrophe and semicolon go through what's around you, for keyboards without Page Up, Page Down, Home and End"
         }
       ]
-    }
-  ],
-  "install": [
+    },
+    {
+      "step": "ask",
+      "id": "layoutAgain",
+      "when": {
+        "fileExists": "${gameDir}/BepInEx/config/WideOceanBigJacketAccess-*"
+      },
+      "prompt": "Which key layout? You can also change it in the mod's settings in the game (press m).",
+      "default": "keep",
+      "choices": [
+        {
+          "value": "keep",
+          "label": "Keep the layout you use now"
+        },
+        {
+          "value": "standard",
+          "label": "Standard: Page Down and Page Up go through what's around you"
+        },
+        {
+          "value": "laptop",
+          "label": "Laptop: apostrophe and semicolon go through what's around you, for keyboards without Page Up, Page Down, Home and End"
+        }
+      ]
+    },
     {
       "step": "extract-archive",
       "routes": [
@@ -56,24 +82,74 @@
         {
           "from": "WideOceanBigJacketAccess-CHANGELOG.md",
           "to": "${gameDir}/WideOceanBigJacketAccess-CHANGELOG.md"
-        },
+        }
+      ]
+    },
+    {
+      "step": "edit-json",
+      "when": {
+        "var": {
+          "layout": "standard"
+        }
+      },
+      "file": "${gameDir}/BepInEx/config/WideOceanBigJacketAccess-installer.json",
+      "createIfMissing": true,
+      "ops": [
         {
-          "from": "WideOceanBigJacketAccess-layouts/standard.txt",
-          "to": "${gameDir}/BepInEx/plugins/WideOceanBigJacketAccess/keyboard-layout.txt",
-          "when": {
-            "option": {
-              "keys": "standard"
-            }
-          }
-        },
+          "op": "set",
+          "path": "keyLayout",
+          "value": "standard"
+        }
+      ]
+    },
+    {
+      "step": "edit-json",
+      "when": {
+        "var": {
+          "layout": "laptop"
+        }
+      },
+      "file": "${gameDir}/BepInEx/config/WideOceanBigJacketAccess-installer.json",
+      "createIfMissing": true,
+      "ops": [
         {
-          "from": "WideOceanBigJacketAccess-layouts/laptop.txt",
-          "to": "${gameDir}/BepInEx/plugins/WideOceanBigJacketAccess/keyboard-layout.txt",
-          "when": {
-            "option": {
-              "keys": "laptop"
-            }
-          }
+          "op": "set",
+          "path": "keyLayout",
+          "value": "laptop"
+        }
+      ]
+    },
+    {
+      "step": "edit-json",
+      "when": {
+        "var": {
+          "layoutAgain": "standard"
+        }
+      },
+      "file": "${gameDir}/BepInEx/config/WideOceanBigJacketAccess-installer.json",
+      "createIfMissing": true,
+      "ops": [
+        {
+          "op": "set",
+          "path": "keyLayout",
+          "value": "standard"
+        }
+      ]
+    },
+    {
+      "step": "edit-json",
+      "when": {
+        "var": {
+          "layoutAgain": "laptop"
+        }
+      },
+      "file": "${gameDir}/BepInEx/config/WideOceanBigJacketAccess-installer.json",
+      "createIfMissing": true,
+      "ops": [
+        {
+          "op": "set",
+          "path": "keyLayout",
+          "value": "laptop"
         }
       ]
     },

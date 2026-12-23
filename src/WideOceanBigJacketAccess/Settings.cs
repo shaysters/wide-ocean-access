@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using UnityEngine;
 using WideOceanBigJacketAccess.Speech;
 
@@ -12,9 +13,10 @@ namespace WideOceanBigJacketAccess
     {
         public readonly string Key, Name;
         public readonly string[] Values;
+        public readonly int Start;
         public int Index;
 
-        public Setting(string key, string name, int start, params string[] values) { Key = key; Name = name; Index = start; Values = values; }
+        public Setting(string key, string name, int start, params string[] values) { Start = start; Key = key; Name = name; Index = start; Values = values; }
 
         public bool On => Index == 1;   // for on/off settings ("off", "on")
         public string Value => Values[Index];
@@ -47,32 +49,45 @@ namespace WideOceanBigJacketAccess
         public static bool Muted = false;
 
         // Kept outside the plugin folder, so reinstalling keeps it, and apart from the game's saves.
-        private static string SettingsFile => Path.Combine(BepInEx.Paths.ConfigPath, "WideOceanBigJacketAccess-settings.txt");
+        private static string Folder
+        {
+            get
+            {
+#if DEV_TOOLS
+                if (Dev.Sandbox.On) return Dev.Sandbox.Root;   // tests have settings of their own, never the player's
+#endif
+                return BepInEx.Paths.ConfigPath;
+            }
+        }
+        private static string SettingsFile => Path.Combine(Folder, "WideOceanBigJacketAccess-settings.txt");
 
-        // The installer's answer to "which key layout?", as a file it puts next to the mod
-        // ("standard" or "laptop"); none for a manual install.
-        private static string InstallerFile => Path.Combine(Path.GetDirectoryName(typeof(Settings).Assembly.Location), "keyboard-layout.txt");
-        // The installer's answer the last time the mod started, so a new answer (a fresh install,
-        // or the installer run again with the other layout) is used, and otherwise the setting chosen in the game stays.
-        private static string _installerSeen = "";
+        // The installer's answer to "which key layout?", waiting to be used: {"keyLayout": "laptop"}. The installer
+        // writes it only when a layout was picked there, so it's always newer than the choice in the settings.
+        private static string AnswerFile => Path.Combine(Folder, "WideOceanBigJacketAccess-installer.json");
+        private static readonly Regex Answer = new Regex(@"""keyLayout""\s*:\s*""(standard|laptop)""");
 
         public static void Load()
         {
             bool read = true;
             try { ReadFile(); }
-            catch (Exception e) { read = false; Plugin.Log.LogWarning("Settings: can't read " + SettingsFile + ": " + e.Message); }
-            try
+            catch (Exception e) { read = false; _unread = true; Plugin.Log.LogWarning("Settings: can't read " + SettingsFile + ": " + e.Message); }
+            try { TakeAnswer(read); }
+            catch (Exception e) { Plugin.Log.LogWarning("Settings: can't use " + AnswerFile + ": " + e.Message); }
+        }
+
+        // The last choice wins, wherever it was made: the answer becomes the setting, and is then gone,
+        // so a layout chosen in the game later stays. It waits for the next start if it can't be saved now.
+        private static void TakeAnswer(bool canSave)
+        {
+            if (!File.Exists(AnswerFile)) return;
+            Match m = Answer.Match(File.ReadAllText(AnswerFile));
+            if (m.Success)
             {
-                string answer = File.Exists(InstallerFile) ? File.ReadAllText(InstallerFile).Trim().ToLowerInvariant() : "";
-                if ((answer == "standard" || answer == "laptop") && answer != _installerSeen)
-                {
-                    KeyLayout.Index = answer == "laptop" ? 1 : 0;
-                    _installerSeen = answer;
-                    Plugin.Log.LogInfo("Settings: key layout from the installer: " + answer);
-                    if (read) Save();   // never write defaults over settings that couldn't be read
-                }
+                KeyLayout.Index = m.Groups[1].Value == "laptop" ? 1 : 0;
+                Plugin.Log.LogInfo("Settings: key layout from the installer: " + m.Groups[1].Value);
+                if (!canSave || !Save()) return;   // never write defaults over settings that couldn't be read
             }
-            catch (Exception e) { Plugin.Log.LogWarning("Settings: can't read " + InstallerFile + ": " + e.Message); }
+            File.Delete(AnswerFile);
         }
 
         public static bool Laptop => KeyLayout.Index == 1;
@@ -84,20 +99,31 @@ namespace WideOceanBigJacketAccess
             {
                 int eq = line.IndexOf('=');
                 if (eq < 0) continue;
-                if (line.StartsWith("Installer=")) { _installerSeen = line.Substring(10).Trim(); continue; }
                 if (line.StartsWith("Met=")) { Met.UnionWith(line.Substring(4).Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)); continue; }
                 Setting s = All.Find(x => x.Key == line.Substring(0, eq).Trim());
                 if (s != null && int.TryParse(line.Substring(eq + 1).Trim(), out int v) && v >= 0 && v < s.Values.Length) s.Index = v;
             }
         }
 
-        public static void Save()
+        // The file couldn't be read when the game started. It's never overwritten with defaults: it's read
+        // now, keeping what was changed since, or nothing is saved.
+        private static bool _unread;
+        private static bool ReadLate()
         {
-#if DEV_TOOLS
-            if (Dev.Sandbox.On) return;   // tests never change the player's settings
-#endif
-            try { File.WriteAllLines(SettingsFile, All.ConvertAll(s => s.Key + "=" + s.Index).Concat(new[] { "Installer=" + _installerSeen, "Met=" + string.Join(",", Met.ToArray()) }).ToArray()); }
-            catch (Exception e) { Plugin.Log.LogWarning("Settings: can't write " + SettingsFile + ": " + e.Message); }
+            int[] now = All.ConvertAll(s => s.Index).ToArray();
+            try { ReadFile(); }
+            catch (Exception e) { Plugin.Log.LogWarning("Settings: still can't read " + SettingsFile + ": " + e.Message); return false; }
+            for (int i = 0; i < now.Length; i++) if (now[i] != All[i].Start) All[i].Index = now[i];
+            _unread = false;
+            return true;
+        }
+
+        // False when nothing was saved.
+        public static bool Save()
+        {
+            if (_unread && !ReadLate()) return false;
+            try { File.WriteAllLines(SettingsFile, All.ConvertAll(s => s.Key + "=" + s.Index).Concat(new[] { "Met=" + string.Join(",", Met.ToArray()) }).ToArray()); return true; }
+            catch (Exception e) { Plugin.Log.LogWarning("Settings: can't write " + SettingsFile + ": " + e.Message); return false; }
         }
     }
 

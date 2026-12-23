@@ -61,21 +61,27 @@ namespace WideOceanBigJacketAccess
         public static bool Walking => Motor != null && Motor.isActiveAndEnabled && !GameManager.PAUSE.IsPaused() && !Dialogue.Active && !Menus.Open
                                       && !GameManager.TransitionManager.IsInTransition && !SettingsMenu.Open;
 
-        public static string SceneName
+        public static string SceneName => SceneNow(out _);
+
+        // This visit to the scene: the same chapter started again is another visit, with everything in it new.
+        public static string Visit { get { string name = SceneNow(out int handle); return name + "#" + handle; } }
+
+        private static string SceneNow(out int handle)
         {
-            get
+            handle = 0; int rvHandle = 0;
             {
                 // The chapter's own scene is loaded after its base level. One chapter loads two places
                 // at once, one far above the other: the player is in the one with ground at their height.
                 string last = "", rv = null;
                 for (int i = SceneManager.sceneCount - 1; i >= 0; i--)
                 {
-                    string n = SceneManager.GetSceneAt(i).name;
+                    Scene s = SceneManager.GetSceneAt(i); string n = s.name;
                     if (n == "CONTROL_SCENE" || n.EndsWith("BASE_LEVEL")) continue;
-                    if (last.Length == 0) last = n;
-                    if (n.StartsWith("RV_")) rv = n;
+                    if (last.Length == 0) { last = n; handle = s.handle; }
+                    if (n.StartsWith("RV_")) { rv = n; rvHandle = s.handle; }
                 }
-                return rv != null && rv != last && Motor != null && Motor.transform.position.y > 50f ? rv : last;
+                if (rv == null || rv == last || Motor == null || Motor.transform.position.y <= 50f) return last;
+                handle = rvHandle; return rv;
             }
         }
 
@@ -116,10 +122,12 @@ namespace WideOceanBigJacketAccess
                 if (!Been(goal)) found.Add(goal);
             }
             found.AddRange(Litter(found));
-            // Another place, loaded far below or above this one.
-            if (Motor != null) found.RemoveAll(t => Mathf.Abs(t.Position.y - Motor.transform.position.y) > 40f);
+            if (Motor != null) found.RemoveAll(t => Elsewhere(t.Position));
             return found;
         }
+
+        // In another place, loaded far below or above this one. The story takes the player there by itself.
+        public static bool Elsewhere(Vector3 p) { return Motor != null && Mathf.Abs(p.y - Motor.transform.position.y) > 25f; }
 
         // Some places work once, but stay switched on. After standing in one for a moment, it's done.
         private static readonly Dictionary<Transform, float> _been = new Dictionary<Transform, float>();
@@ -146,10 +154,10 @@ namespace WideOceanBigJacketAccess
         private static string _litterFor = "";
         private static IEnumerable<Target> Litter(List<Target> found)
         {
-            string scene = SceneName;
-            if (scene != _litterFor)
+            string scene = SceneName, visit = Visit;
+            if (visit != _litterFor)
             {
-                _litterFor = scene; _litter.Clear();
+                _litterFor = visit; _litter.Clear();
                 if (scene.EndsWith("_Demo"))
                     _litter.AddRange(Resources.FindObjectsOfTypeAll<Interactable>().Where(x => x.gameObject.scene.isLoaded && x.transform.parent != null && x.transform.parent.name.StartsWith("Trash")));
             }
@@ -186,8 +194,29 @@ namespace WideOceanBigJacketAccess
             return feet + Vector3.up * (o.position.y - Motor.transform.position.y);
         }
 
+        // Some characters reach out well to one side of where they face: whoever carries the stick, about 30 degrees.
+        private static float HandYaw
+        {
+            get
+            {
+                if (!(Hands is RayCastInteractor r)) return 0f;
+                Transform o = Traverse.Create(r).Field("_castOrigin").GetValue<Transform>(), aim = Traverse.Create(r).Field("_castTarget").GetValue<Transform>();
+                Vector3 way = Flat(aim != null ? aim.position - o.position : o.forward);
+                return way.sqrMagnitude < 0.0001f ? 0f : Vector3.SignedAngle(Flat(Motor.transform.forward), way, Vector3.up);
+            }
+        }
+
+        // Where to turn to so that the target is in reach. Further off, simply where it is.
+        public static Vector3 FacePoint(Target t)
+        {
+            Vector3 me = Motor.transform.position, gap = Flat(t.Position - me);
+            if (t.Litter || t.Area == null || t.Interactable == null || t.Kind == Kind.Goal || t.Kind == Kind.Scenery || t.Interactable is InTriggerInteractable || t.Interactable is InTriggerMultiPromptInteractable || gap.magnitude > 2.5f) return t.Position;
+            return me + Quaternion.AngleAxis(-HandYaw, Vector3.up) * gap;
+        }
+
         // Would the target be in reach from here (for a ray, after turning to it)?
-        public static bool InReach(Target t, Vector3 feet)
+        // "Barely" also counts the outer edge of an area, for where something solid keeps the player there.
+        public static bool InReach(Target t, Vector3 feet, bool barely = false)
         {
             if (t.Litter) return LitterInReach(t, feet);
             if (t.Area == null) return Flat((t.Look != null ? t.Look.bounds.ClosestPoint(feet) : t.Position) - feet).magnitude < 1.2f;
@@ -198,7 +227,7 @@ namespace WideOceanBigJacketAccess
                 Vector3 chest = feet + body.center;
                 Vector3 near = Closest(t.Area, chest);
                 Vector3 gap = near - chest;
-                return Flat(gap).magnitude < body.radius * 0.5f && Mathf.Abs(gap.y) < body.height * 0.5f - 0.1f;
+                return Flat(gap).magnitude < (barely ? body.radius - 0.12f : body.radius * 0.5f) && Mathf.Abs(gap.y) < body.height * 0.5f - 0.1f;
             }
             Vector3 from = RayStart(feet);
             Vector3 to = Flat(t.Area.bounds.center - from);
@@ -265,7 +294,7 @@ namespace WideOceanBigJacketAccess
                 case 2:
                     float a = Mathf.Abs(bearing);
                     return a > 135f ? "Turn around" : (a < 60f ? "Turn a little " : "Turn ") + (bearing > 0 ? "right" : "left");
-                default: return "Turn to " + Clock(bearing);
+                default: string c = Clock(bearing); return c == "behind you" ? "Turn around" : c == "ahead" ? "Turn a little " + (bearing > 0 ? "right" : "left") : "Turn to " + c;
             }
         }
 

@@ -22,7 +22,7 @@ namespace WideOceanBigJacketAccess
         {
             try
             {
-                if (Down(KeyCode.R) && !Birds.Looking) Tell.Now(Again());
+                if (Down(KeyCode.R) && (!Birds.Looking || Menus.Open || Birds.Note != null)) Tell.Now(Again());
                 else if (Down(KeyCode.H)) Tell.Now(Controls.UsingPad ? Controls.PadHelp() : Help);
             }
             catch (Exception e) { Plugin.Log.LogError("Keys: " + e); }
@@ -33,6 +33,7 @@ namespace WideOceanBigJacketAccess
         private static string Again()
         {
             if (Menus.Open) return Menus.Focused() ?? Tell.Last;
+            if (Birds.Note != null) return Birds.Note;
             if (Dialogue.Active && Dialogue.Current != null) return Dialogue.Current;
             if (!World.Walking) return Tell.Last;
             if (Guide.On) return Guide.Status();

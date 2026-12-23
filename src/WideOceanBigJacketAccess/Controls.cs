@@ -1,16 +1,16 @@
 using System;
 using System.Collections.Generic;
-using System.Runtime.InteropServices;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.DualShock;
 
 namespace WideOceanBigJacketAccess
 {
-    // Controllers. Xbox controllers, and PlayStation controllers that Steam or DS4Windows present
-    // as Xbox ones, are read through XInput; a PlayStation controller the game sees directly is
-    // read through Unity's joystick buttons. The mod's buttons become its keyboard keys for the
-    // frame they're pressed in ("virtual keys"), so every part of the mod works the same either way.
-    // The mod also knows whether the keyboard or a controller was used last, and names the keys or
-    // buttons of that one in everything it says.
+    // Controllers, read from the same place as the game reads them (Unity's Gamepad.current), so the mod
+    // and the game always see the same controller and the same presses. The mod's buttons become its
+    // keyboard keys for the frame they're pressed in ("virtual keys"), so every part of the mod works the
+    // same either way. The mod also knows whether the keyboard or a controller was used last, and names
+    // the keys or buttons of that one in everything it says.
     internal class Controls : MonoBehaviour
     {
         public enum Btn { A, B, X, Y, LB, RB, LT, RT, View, Menu, LS, RS, Up, Down, Left, Right }
@@ -45,9 +45,8 @@ namespace WideOceanBigJacketAccess
         // The stick or the d-pad is pushed: auto-walk stops for that, as for the walking keys.
         public static bool Moving { get { Poll(); return _stick.sqrMagnitude > 0.25f || Has(Btn.Up, _now) || Has(Btn.Down, _now) || Has(Btn.Left, _now) || Has(Btn.Right, _now); } }
 
-        // The game's own interact button was pressed (A, or B with its buttons swapped; on a PlayStation
-        // controller without Steam, Circle or Square, or Cross swapped).
-        public static bool InteractPressed { get { Poll(); return RawSony ? (Swapped ? PressedNow(Btn.A) : PressedNow(Btn.B) || PressedNow(Btn.X)) : (Swapped ? PressedNow(Btn.B) : PressedNow(Btn.A)); } }
+        // The game's own interact button was pressed.
+        public static bool InteractPressed => PressedNow(Btn.A);
 
         // ---- Reading the controller ----
 
@@ -74,10 +73,6 @@ namespace WideOceanBigJacketAccess
             catch (Exception e) { Plugin.Log.LogError("Controls: " + e); }
         }
 
-        // The game's "swap buttons" option.
-        private static bool Swapped { get { try { return Turnfollow.LPEngine.Inputs.BaseInputManager.InvertInputButtons; } catch (Exception) { return false; } } }
-        private static bool RawSony => _slot < 0 && _sony;
-
         private static bool Focused
         {
             get
@@ -91,72 +86,57 @@ namespace WideOceanBigJacketAccess
 
         private static string _kind = "none";
         private static float _scanAt;
-        private static int _slot = -1;
 
         private static void Read(out int bits, out Vector2 stick)
         {
             bits = 0; stick = Vector2.zero;
-#if DEV_TOOLS
-            if (Dev.Sandbox.On) { bits = Dev.FakeButtons.Bits; _sony = Dev.FakeButtons.Sony; _kind = "test controller"; return; }
-#endif
-            if (!Application.isFocused) return;
-            // XInput: asking an empty slot every frame is slow, so empty slots are tried again every two seconds.
-            if (_slot >= 0 && !XInput(_slot, ref bits, ref stick)) _slot = -1;
-            if (_slot < 0 && Time.unscaledTime > _scanAt)
+            if (!Focused) return;
+            Gamepad g = Gamepad.current;
+            if (Time.unscaledTime > _scanAt)
             {
                 _scanAt = Time.unscaledTime + 2f;
-                for (int i = 0; i < 4 && _slot < 0; i++) if (XInput(i, ref bits, ref stick)) _slot = i;
-                _sony = Array.Exists(In.JoystickNames(), n => IsSony(n));
+                _sony = IsSony(g);
+                string kind = g == null ? "none" : g.layout + (_sony ? ", PlayStation" : "");
+                if (kind != _kind) { _kind = kind; Plugin.Log.LogInfo("Controller: " + kind); }
             }
-            if (_slot < 0 && _sony) { Raw(ref bits); stick = new Vector2(In.Axis("Horizontal_Controller"), In.Axis("Vertical_Controller")); }   // the left stick only: other axes of these controllers are triggers that rest at -1
-            string kind = _slot >= 0 ? "Xbox-style (XInput)" + (_sony ? ", PlayStation by name" : "") : _sony ? "PlayStation, read directly" : "none";
-            if (kind != _kind) { _kind = kind; Plugin.Log.LogInfo("Controller: " + kind); }
+            if (g == null) { Unknown(); return; }
+            // By place, as the game does it: A is the lower button, Cross on a PlayStation controller.
+            Set(ref bits, Btn.A, g.buttonSouth.isPressed); Set(ref bits, Btn.B, g.buttonEast.isPressed); Set(ref bits, Btn.X, g.buttonWest.isPressed); Set(ref bits, Btn.Y, g.buttonNorth.isPressed);
+            Set(ref bits, Btn.LB, g.leftShoulder.isPressed); Set(ref bits, Btn.RB, g.rightShoulder.isPressed);
+            Set(ref bits, Btn.LT, g.leftTrigger.ReadValue() > 0.4f); Set(ref bits, Btn.RT, g.rightTrigger.ReadValue() > 0.4f);
+            Set(ref bits, Btn.View, g.selectButton.isPressed); Set(ref bits, Btn.Menu, g.startButton.isPressed);
+            Set(ref bits, Btn.LS, g.leftStickButton.isPressed); Set(ref bits, Btn.RS, g.rightStickButton.isPressed);
+            Set(ref bits, Btn.Up, g.dpad.up.isPressed); Set(ref bits, Btn.Down, g.dpad.down.isPressed); Set(ref bits, Btn.Left, g.dpad.left.isPressed); Set(ref bits, Btn.Right, g.dpad.right.isPressed);
+            // The game walks with either stick.
+            Vector2 left = g.leftStick.ReadValue(), right = g.rightStick.ReadValue();
+            stick = left.sqrMagnitude >= right.sqrMagnitude ? left : right;
+        }
+
+        // A controller newer than the game, such as a DualSense, isn't a gamepad to it, and nothing on it works.
+        // Pressing its buttons would be met with silence, so say why.
+        private static float _unknownAt = -100f;
+        private static void Unknown()
+        {
+            if (Time.unscaledTime - _unknownAt < 20f || !In.JoystickPressed()) return;
+            _unknownAt = Time.unscaledTime;
+            Speech.Tell.Now("The game can't use this controller by itself. Start the game from Steam, with Steam Input turned on for the controller, or use DS4Windows.");
+        }
+
+        // Steam and DS4Windows present a PlayStation controller as an Xbox one, but its own name is still in Windows' list.
+        private static bool IsSony(Gamepad g)
+        {
+#if DEV_TOOLS
+            if (Dev.Sandbox.On) return Dev.FakeButtons.Sony;
+#endif
+            return g != null && (g is DualShockGamepad || Array.Exists(In.JoystickNames(), IsSony));
         }
 
         private static bool IsSony(string n)
         {
             if (string.IsNullOrEmpty(n)) return false;
             n = n.ToLowerInvariant();
+            if (n.Contains("xbox")) return false;   // "Xbox Wireless Controller"
             return n.Contains("wireless controller") || n.Contains("dualsense") || n.Contains("dualshock") || n.Contains("playstation") || n.Contains("sony") || n.Contains("ps4") || n.Contains("ps5");
-        }
-
-        // A PlayStation controller as Unity sees it directly.
-        private static readonly int[] RawButtons = { 1, 2, 0, 3, 4, 5, 6, 7, 8, 9, 10, 11 };   // A=Cross, B=Circle, X=Square, Y=Triangle, LB=L1, RB=R1, LT=L2, RT=R2, View=Share, Menu=Options, LS=L3, RS=R3
-        private static void Raw(ref int bits)
-        {
-            for (int b = 0; b < RawButtons.Length; b++)
-                if (In.RawHeld(KeyCode.JoystickButton0 + RawButtons[b])) bits |= 1 << b;
-        }
-
-
-
-        [StructLayout(LayoutKind.Sequential)]
-        private struct XState { public uint Packet; public ushort Buttons; public byte LeftTrigger, RightTrigger; public short LX, LY, RX, RY; }
-
-        [DllImport("xinput1_4.dll", EntryPoint = "XInputGetState")] private static extern int Get14(int i, out XState s);
-        [DllImport("xinput9_1_0.dll", EntryPoint = "XInputGetState")] private static extern int Get910(int i, out XState s);
-        private static int _dll;   // 0 untried, 1 xinput1_4, 2 xinput9_1_0, 3 none
-
-        private static bool XInput(int slot, ref int bits, ref Vector2 stick)
-        {
-            XState s = default;
-            int r = -1;
-            if (_dll == 3) return false;
-            try { r = _dll == 2 ? Get910(slot, out s) : Get14(slot, out s); if (_dll == 0) _dll = 1; }
-            catch (Exception)
-            {
-                if (_dll == 0 || _dll == 1) { _dll = 2; try { r = Get910(slot, out s); } catch (Exception) { _dll = 3; return false; } }
-                else { _dll = 3; return false; }
-            }
-            if (r != 0) return false;
-            ushort w = s.Buttons;
-            Set(ref bits, Btn.Up, (w & 0x1) != 0); Set(ref bits, Btn.Down, (w & 0x2) != 0); Set(ref bits, Btn.Left, (w & 0x4) != 0); Set(ref bits, Btn.Right, (w & 0x8) != 0);
-            Set(ref bits, Btn.Menu, (w & 0x10) != 0); Set(ref bits, Btn.View, (w & 0x20) != 0); Set(ref bits, Btn.LS, (w & 0x40) != 0); Set(ref bits, Btn.RS, (w & 0x80) != 0);
-            Set(ref bits, Btn.LB, (w & 0x100) != 0); Set(ref bits, Btn.RB, (w & 0x200) != 0);
-            Set(ref bits, Btn.A, (w & 0x1000) != 0); Set(ref bits, Btn.B, (w & 0x2000) != 0); Set(ref bits, Btn.X, (w & 0x4000) != 0); Set(ref bits, Btn.Y, (w & 0x8000) != 0);
-            Set(ref bits, Btn.LT, s.LeftTrigger > 100); Set(ref bits, Btn.RT, s.RightTrigger > 100);
-            stick = new Vector2(s.LX / 32767f, s.LY / 32767f);
-            return true;
         }
 
         private static void Set(ref int bits, Btn b, bool on) { if (on) bits |= 1 << (int)b; }
@@ -198,14 +178,11 @@ namespace WideOceanBigJacketAccess
 
         // ---- The game mustn't also act on the mod's buttons ----
 
-        // X is one of the game's interact buttons, and with LT held, A and B are the mod's.
-        // X (Square) is one of the game's interact buttons, or with its buttons swapped one of its back
-        // buttons, so the game ignores both while it's held. Held, not pressed: XInput can see a press a frame
-        // before the game does.
-        public static bool BlockInteract => LtHeld || HeldNow(Btn.X) || SettingsMenu.HoldsKeys;
-        public static bool BlockBack => LtHeld || HeldNow(Btn.X) || SettingsMenu.HoldsKeys;
-        // The game opens its menu with the right stick click (Xbox) or R2 (PlayStation) as well as Menu.
-        public static bool BlockStart => LtHeld || ((HeldNow(Btn.RS) || HeldNow(Btn.RT)) && !HeldNow(Btn.Menu)) || SettingsMenu.HoldsKeys;
+        // With LT held, A and B are the mod's.
+        public static bool BlockInteract => LtHeld;
+        public static bool BlockBack => LtHeld;
+        // The game opens its menu with View as well as Menu; View is the mod's.
+        public static bool BlockStart => !HeldNow(Btn.Menu);
 
         // ---- Names ----
 
@@ -228,17 +205,17 @@ namespace WideOceanBigJacketAccess
             }
         }
 
-        // The game's interact and back buttons, which its "swap buttons" option exchanges.
-        public static string InteractName => RawSony ? (Swapped ? "Cross" : "Circle") : Name(Swapped ? Btn.B : Btn.A);
-        public static string BackName => RawSony ? (Swapped ? "Circle" : "Cross") : Name(Swapped ? Btn.A : Btn.B);
+        public static string InteractName => Name(Btn.A);
+        public static string BackName => Name(Btn.B);
 
         private static string With(Btn b) { return Name(Btn.LT) + " plus " + Name(b); }
 
         // Fills in {interact}, {list} and the rest with the keys or the buttons in use.
-        public static string F(string text)
+        public static string F(string text) { return F(text, UsingPad); }
+
+        public static string F(string text, bool p)
         {
             if (string.IsNullOrEmpty(text) || text.IndexOf('{') < 0) return text;
-            bool p = UsingPad;
             return text
                 .Replace("{interact}", p ? InteractName : "Space")
                 .Replace("{back}", p ? BackName : "Escape")
@@ -247,6 +224,7 @@ namespace WideOceanBigJacketAccess
                 .Replace("{category}", p ? With(Btn.RB) : Settings.Laptop ? "right bracket" : "Control with Page Down")
                 .Replace("{guide}", p ? Name(Btn.Y) : "g")
                 .Replace("{walk}", p ? With(Btn.Y) : "Shift g")
+                .Replace("{face}", p ? Name(Btn.RT) : "slash")
                 .Replace("{describe}", p ? Name(Btn.X) : "x")
                 .Replace("{todo}", p ? Name(Btn.LS) : "i")
                 .Replace("{clear}", p ? With(Btn.B) : "Backspace")

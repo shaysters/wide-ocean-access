@@ -34,6 +34,7 @@ namespace WideOceanBigJacketAccess
                 }
                 if (Live == null || GameManager.PAUSE.IsPaused() || Dialogue.Active || Menus.Open || GameManager.TransitionManager.IsInTransition) return;
                 Transform now = Current();
+                if (World.Visit != _visit) { _visit = World.Visit; _posed.Clear(); }   // a chapter played again is described again
                 if (Live != _camera) { _camera = Live; _seen = null; _talk.Clear(); }
                 // The same person with something new to say is in a new pose, too.
                 Interactable talk = World.Hands != null ? World.Hands.ActiveInteractable : null;
@@ -71,6 +72,7 @@ namespace WideOceanBigJacketAccess
         private static readonly Dictionary<Transform, Interactable> _talk = new Dictionary<Transform, Interactable>();
         private Interactable _said;
         private readonly HashSet<string> _posed = new HashSet<string>();
+        private string _visit = "";
         private static string Pose(Transform t) { return t == null ? null : DescriptionText.Pose(World.SceneName, Key(t)) ?? DescriptionText.Pose(World.SceneName, Part(Landmarks.Path(t))); }
 
         // Where the looked-at thing sits in the scene: the part of the story, and who. "dinner2/Ben"
@@ -86,6 +88,20 @@ namespace WideOceanBigJacketAccess
         {
             int at = path.IndexOf("[BEATS]/", StringComparison.Ordinal);
             return at < 0 ? path : path.Substring(at + 8);
+        }
+
+        // In some scenes the row of things has an end, and the game says nothing about it.
+        private static float _endAt;
+        [HarmonyPatch(typeof(PointsOfInterestCamera), "SwitchTarget")]
+        private static class End
+        {
+            private static void Prefix(int ____targetIndex, out int __state) { __state = ____targetIndex; }
+            private static void Postfix(PointsOfInterestCamera __instance, int ____targetIndex, int __state)
+            {
+                if (____targetIndex != __state || __instance != Live || Dialogue.Active || Time.unscaledTime < _endAt) return;
+                _endAt = Time.unscaledTime + 1.5f;   // the key repeats while it's held
+                Tell.Now("Nothing further that way.");
+            }
         }
 
         private static List<Transform> Targets() { return Live.Targets.Where(t => t != null && t.gameObject.activeInHierarchy).ToList(); }
@@ -118,6 +134,7 @@ namespace WideOceanBigJacketAccess
     internal class Birds : MonoBehaviour
     {
         public static bool Looking { get; private set; }
+        public static string Note { get; private set; }   // the words about a bird on screen, null when there are none
 
         private BirdwatchingController _glasses;
         private float _searchAt, _beepAt;
@@ -135,9 +152,10 @@ namespace WideOceanBigJacketAccess
                 if (_glasses == null || !_glasses.isActiveAndEnabled)
                 {
                     if (Time.unscaledTime > _searchAt) { _searchAt = Time.unscaledTime + 1f; _glasses = FindObjectOfType<BirdwatchingController>(); }
-                    if (_glasses == null) { Looking = false; return; }
+                    if (_glasses == null) { Looking = false; Note = null; return; }
                 }
                 bool on = _glasses.IsBirdwatching;
+                if (!on) Note = null;
                 if (on != Looking)
                 {
                     Looking = on; _order.Clear(); _bird = null; _shown = null; _line = -1; _text = "";
@@ -204,6 +222,10 @@ namespace WideOceanBigJacketAccess
             if (_bird == null || Traverse.Create(_bird).Field("_hasBeenSeen").GetValue<bool>()) _bird = All().FirstOrDefault();
             if (_bird == null) return;
             if (Keys.Down(KeyCode.Z) || Keys.Down(KeyCode.R)) Tell.Now(Way(_bird));
+#if DEV_TOOLS
+            Angles(_bird, out float r, out float u);
+            Dev.TestDriver.BirdAt(r, u);
+#endif
             if (Time.unscaledTime < _beepAt) return;
             Angles(_bird, out float right, out float up);
             float off = Mathf.Sqrt(right * right + up * up);
@@ -227,16 +249,25 @@ namespace WideOceanBigJacketAccess
         private bool Reading()
         {
             Traverse g = Traverse.Create(_glasses);
-            if (!g.Field("_isInfoShowing").GetValue<bool>()) { _line = -1; _text = ""; return false; }
+            if (!g.Field("_isInfoShowing").GetValue<bool>())
+            {
+                bool closed = _line >= 0;
+                _line = -1; _text = ""; Note = null;
+                if (closed) { _bird = All().FirstOrDefault(); Tell.Now(_bird == null ? "Nothing new to spot from here." : "Next: s" + Way(_bird).Substring(1)); }
+                return false;
+            }
             string text = g.Field("_infoText").GetValue<TextMeshProUGUI>().text ?? "";
             string[] lines = Current(g);
             if (lines == null) return true;
-            if (_line < 0 && text.Length > 0) Say(lines, 0);
-            else if (_line >= 0 && text != _text && _line + 1 < lines.Length && !Tell.Plain(lines[_line]).StartsWith(Tell.Plain(text))) Say(lines, _line + 1);
-            else if (_line >= 0 && text.Length < _text.Length && _line + 1 < lines.Length) Say(lines, _line + 1);
+            // The game shows a line letter by letter, by moving a mark that hides the rest. The next line has other
+            // words, or the mark is back near the start.
+            if (_line < 0) { if (text.Length > 0) Say(lines, 0); }
+            else if (_line + 1 < lines.Length && (Tell.Plain(text) != Tell.Plain(_text) || Mark(text) < Mark(_text))) Say(lines, _line + 1);
             _text = text;
             return true;
         }
+
+        private static int Mark(string text) { return text.IndexOf("<alpha=", StringComparison.Ordinal); }
 
         private static string[] _lines;
         private static string[] Current(Traverse g)
@@ -246,6 +277,6 @@ namespace WideOceanBigJacketAccess
             return _lines;
         }
 
-        private void Say(string[] lines, int i) { _line = i; Tell.Now((i == 0 ? "Cloanne: " : "") + Tell.Plain(lines[i])); }
+        private void Say(string[] lines, int i) { _line = i; Note = "Cloanne: " + Tell.Plain(lines[i]); Tell.Now((i == 0 ? "Cloanne: " : "") + Tell.Plain(lines[i])); }
     }
 }

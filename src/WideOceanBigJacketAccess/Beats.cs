@@ -77,7 +77,8 @@ namespace WideOceanBigJacketAccess
                 if (!s.isLoaded) continue;
                 foreach (GameObject g in s.GetRootGameObjects())
                     foreach (Transform t in g.GetComponentsInChildren<Transform>(true))
-                        if (t.name == "[BEATS]" || t.name.StartsWith("[SCENE_CLIFF")) { _roots.Add(t); _texts.AddRange(t.GetComponentsInChildren<TextMeshProUGUI>(true)); }
+                        if (t.name == "EndingAnimation") _roots.Add(t);   // the demo's last picture, which starts with its own camera
+                        else if (t.name == "[BEATS]" || t.name.StartsWith("[SCENE_CLIFF")) { _roots.Add(t); _texts.AddRange(t.GetComponentsInChildren<TextMeshProUGUI>(true)); }
             }
         }
 
@@ -86,11 +87,11 @@ namespace WideOceanBigJacketAccess
             // Also places the player walks into: the part of the story they stand under.
             string scene = beat.gameObject.scene.name;
 #if DEV_TOOLS
-            if (Dev.Sandbox.On) Plugin.Log.LogInfo("BEAT " + scene + "|" + beat.name + " at " + Time.time.ToString("F1"));
+            if (Dev.Sandbox.On) { Plugin.Log.LogInfo("BEAT " + scene + "|" + beat.name + " at " + Time.time.ToString("F1")); Dev.TestDriver.BeatBegan(beat.name); }
 #endif
             string text = DescriptionText.Silent(scene, beat.name);
             if (text == null) return;
-            Describer.Covered(text);
+            if (Settings.Happenings.On) Describer.Covered(text);
             // "0 First this. / 3.5 Then that."
             _due.Clear();
             foreach (string part in text.Split('/'))

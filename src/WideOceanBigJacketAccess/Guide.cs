@@ -24,9 +24,12 @@ namespace WideOceanBigJacketAccess
         private static bool _whole;            // the route really reaches the target
         private static bool _atEnd;            // in reach, only facing it is left
         private static readonly List<Vector3> Blocked = new List<Vector3>();
-        private static float _beepAt, _planAt, _askedAt;
+        private static float _beepAt, _planAt;
         private static int _replans;
         private static bool _wasLined;
+        private static Vector3 _lastPos;
+        private static bool _taken;            // the story put the player somewhere else
+        private static bool _asked;            // the player has just asked for the way
 
         private void Awake() { _me = this; }
 
@@ -42,7 +45,18 @@ namespace WideOceanBigJacketAccess
                     Stop(null);
                     return;
                 }
-                if (!World.Walking || Planning || _route == null) return;
+                Vector3 me = World.Motor.transform.position;
+                if ((me - _lastPos).sqrMagnitude > 9f) _taken = true;
+                _lastPos = me;
+                if (!World.Walking) return;
+                if (_taken)
+                {
+                    // The old route, or one still being looked for, starts at the wrong place.
+                    _taken = false; Blocked.Clear(); _replans = 0;
+                    if (World.Elsewhere(_target.Position)) { Stop(null); Tell.Queue("The story has moved you on. Guide off."); } else { _asked = false; Plan(true); }
+                    return;
+                }
+                if (Planning || _route == null) return;
                 Follow();
             }
             catch (Exception e) { Plugin.Log.LogError("Guide: " + e); Stop(null); }
@@ -51,7 +65,7 @@ namespace WideOceanBigJacketAccess
         public static void Begin(Target t)
         {
             if (t == null) { Tell.Now("Nothing to guide to."); return; }
-            _target = t; Blocked.Clear(); _replans = 0; _askedAt = Time.unscaledTime;
+            _target = t; Blocked.Clear(); _replans = 0; _lastPos = World.Motor.transform.position; _taken = false; _asked = true;
             if (InHand()) { Tell.Now(t.Name + " is in reach."); Stop(null); return; }
             Plan(true);
         }
@@ -61,6 +75,18 @@ namespace WideOceanBigJacketAccess
             _target = null; _route = null; Planning = false;
             if (_me != null) _me.StopAllCoroutines();
             if (say != null) Tell.Now(say);
+        }
+
+        // Turning is quick: by the time "In reach" is heard, a key still held has turned the player past the thing.
+        // So where the guide leads, the turn stops there by itself, until the key is let go, or held on purpose.
+        // The same goes for walking on past it.
+        private static bool _heldTurn, _heldGo; private static float _heldAt;
+        public static bool HoldsTurn(float key) { return Holds(ref _heldTurn, key); }
+        public static bool HoldsGo(float key) { return Holds(ref _heldGo, key); }
+        private static bool Holds(ref bool held, float key)
+        {
+            if (held && (Mathf.Abs(key) < 0.1f || Time.unscaledTime - _heldAt > 1.2f || !World.Walking)) held = false;
+            return held;
         }
 
         private static bool InHand()
@@ -81,7 +107,7 @@ namespace WideOceanBigJacketAccess
             Planning = true; _atEnd = false; _planAt = Time.unscaledTime;
             Target t = _target;
             var grid = new Grid(World.Motor.Controller, World.Root, Blocked);
-            IEnumerator work = grid.Find(World.Motor.transform.position, t.Position, p => World.InReach(t, p));
+            IEnumerator work = grid.Find(World.Motor.transform.position, t.Position, p => World.InReach(t, p), p => World.InReach(t, p, true));
             bool said = false;
             while (work.MoveNext())
             {
@@ -89,14 +115,16 @@ namespace WideOceanBigJacketAccess
                 yield return null;
             }
             Planning = false;
-            if (_target != t || World.Motor == null) yield break;
+            if (_target != t || World.Motor == null || _taken) yield break;
             _route = grid.Route; _whole = grid.Reached; _at = 1; _wasLined = false; _beepAt = 0;
             float length = 0;
             for (int i = 1; i < _route.Count; i++) length += Vector3.Distance(_route[i - 1], _route[i]);
             Plugin.Log.LogInfo("Guide: " + t.Name + (_whole ? "" : " (partial)") + ", " + _route.Count + " points, " + length.ToString("F1") + " m, looked at " + grid.Looked + " cells in " + (Time.unscaledTime - _planAt).ToString("F2") + " s");
             if (!_whole && length < 1f) { Stop("No way to " + t.Name + " from here."); yield break; }
             string head = !_whole ? "No clear way all the way to " + t.Name + "; this goes as close as I can. " : announce && length >= 1f ? "Guide to " + t.Name + ", " + World.Metres(length) + ". " : "";
-            if (!AutoWalk.On) Tell.Now(head + Leg()); else if (!_whole) Tell.Now(head.Trim());
+            string say = !AutoWalk.On ? head + Leg() : _whole ? "" : head.Trim();
+            if (_asked) Tell.Now(say); else Tell.Gently(say);
+            _asked = false;
         }
 
         // "2 o'clock, 5 metres": which way to turn, and how far to walk, for the next point.
@@ -104,7 +132,7 @@ namespace WideOceanBigJacketAccess
         {
             if (_atEnd || _at >= _route.Count)
             {
-                float t = World.Bearing(_target.Position);
+                float t = World.Bearing(World.FacePoint(_target));
                 return Mathf.Abs(t) < 15f ? _target.Name + ", straight ahead." : World.TurnTo(t) + " to face " + _target.Name + ".";
             }
             Vector3 p = _route[_at];
@@ -125,7 +153,7 @@ namespace WideOceanBigJacketAccess
 
         public static void FaceNext()
         {
-            Vector3 to = _route == null || _atEnd || _at >= _route.Count ? _target.Position : _route[_at];
+            Vector3 to = _route == null || _atEnd || _at >= _route.Count ? World.FacePoint(_target) : _route[_at];
             Walk.TurnTo(to);
             Tell.Now(_route == null ? "Facing " + _target.Name + "." : _atEnd || _at >= _route.Count ? "Facing " + _target.Name + "." : "Ahead, " + World.Metres(World.Flat(to - World.Motor.transform.position).magnitude) + ".");
         }
@@ -141,17 +169,17 @@ namespace WideOceanBigJacketAccess
 #if DEV_TOOLS
             if (Dev.Sandbox.On) Dev.TestDriver.Probe();
 #endif
-            Tell.Now("Blocked. Finding another way.");
+            Tell.Gently("Blocked. Finding another way.");
             Plan(false);
         }
 
         private void Follow()
         {
             Transform me = World.Motor.transform;
-            if (InHand()) { Sounds.Arrive(); Stop(null); return; }   // the prompt was read as it appeared
+            if (InHand()) { Sounds.Arrive(); _heldAt = Time.unscaledTime; _heldTurn = _heldGo = true; Stop(null); return; }   // the prompt was read as it appeared
             if (_target.Kind == Kind.Goal || _target.Kind == Kind.Scenery)
             {
-                if (World.InReach(_target, me.position) && _target.Kind == Kind.Scenery) { string n = _target.Name; Sounds.Arrive(); Stop("You're at " + n + ". " + Prompts.Scenery()); return; }
+                if (World.InReach(_target, me.position) && _target.Kind == Kind.Scenery) { string n = _target.Name; Sounds.Arrive(); Stop(null); Tell.Gently("You're at " + n + ". " + Prompts.Scenery()); return; }
             }
 
             Vector3 aim;
@@ -170,7 +198,7 @@ namespace WideOceanBigJacketAccess
                     Sounds.Point();
                     aim = _route[_at];
                     // Short pieces straight on need no words: the chime is enough.
-                    if (!AutoWalk.On && (Mathf.Abs(World.Bearing(aim)) > 15f || World.Flat(aim - me.position).magnitude > 2.5f)) Tell.Now(Leg());
+                    if (!AutoWalk.On && (Mathf.Abs(World.Bearing(aim)) > 15f || World.Flat(aim - me.position).magnitude > 2.5f)) Tell.Gently(Leg());
                 }
                 else if ((aside > 1.6f || along < -1.5f / Mathf.Max(leg.magnitude, 0.5f)) && Time.unscaledTime - _planAt > 1.5f)
                 {
@@ -181,9 +209,9 @@ namespace WideOceanBigJacketAccess
             }
             else
             {
-                aim = _target.Position;
+                aim = World.FacePoint(_target);
                 // Wandered off again after reaching the end.
-                if (!World.InReach(_target, me.position) && (World.Flat(aim - me.position).magnitude > 1.5f ? Time.unscaledTime - _planAt > 2f : _whole && Time.unscaledTime - _planAt > 4f)) { Plan(false); return; }
+                if (!World.InReach(_target, me.position, true) && (World.Flat(aim - me.position).magnitude > 1.5f ? Time.unscaledTime - _planAt > 2f : _whole && Time.unscaledTime - _planAt > 4f)) { Plan(false); return; }
             }
 
             float bearing = World.Bearing(aim), distance = World.Flat(aim - me.position).magnitude;
@@ -203,9 +231,9 @@ namespace WideOceanBigJacketAccess
             _atEnd = true;
             if (_target.Interactable != null || _target.Litter)
             {
-                float b = World.Bearing(_target.Position);
+                float b = World.Bearing(World.FacePoint(_target));
                 Sounds.Point();
-                if (!AutoWalk.On) Tell.Now(Mathf.Abs(b) < 15f ? _target.Name + ", just ahead." : Leg());
+                if (!AutoWalk.On) Tell.Gently(Mathf.Abs(b) < 15f ? _target.Name + ", just ahead." : Leg());
             }
         }
     }

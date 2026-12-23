@@ -11,11 +11,11 @@ namespace WideOceanBigJacketAccess
     internal class Walk : MonoBehaviour
     {
         private static Vector3? _turnTo;
-        private Vector3 _last;
+        private Vector3 _last, _was;
         private float _lastYaw, _turned, _still, _pushing, _bumpAt;
         private int _edges;
         private readonly List<Vector3> _safe = new List<Vector3>();
-        private string _scene = "";
+        private string _visit = "";
 
         // Turns the character on the spot, quickly but smoothly.
         public static void TurnTo(Vector3 to) { _turnTo = to; }
@@ -24,8 +24,16 @@ namespace WideOceanBigJacketAccess
         {
             try
             {
+                if (World.Motor != null)
+                {
+                    // Moved by the story: the clear spots so far belong to another part of the scene.
+                    Vector3 here = World.Motor.transform.position;
+                    if ((here - _was).sqrMagnitude > 9f) _safe.Clear();
+                    _was = here;
+                }
                 if (!World.Walking) { _turnTo = null; if (World.Motor != null) { _last = World.Motor.transform.position; _lastYaw = Yaw; _turned = 0; _pushing = 0; } return; }
-                if (_scene != World.SceneName) { _scene = World.SceneName; _safe.Clear(); }
+                string visit = World.Visit;
+                if (_visit != visit) { _visit = visit; _safe.Clear(); }
                 Transform me = World.Motor.transform;
                 if (_turnTo.HasValue) Turn(me);
                 Facing();
@@ -141,6 +149,7 @@ namespace WideOceanBigJacketAccess
             Vector3 to = _safe[_safe.Count - 1];
             _safe.RemoveAt(_safe.Count - 1);
             GameManager.PLAYER.SetPositionAndRotation(to + Vector3.up * 0.05f, me.rotation);
+            _was = me.position;   // this jump is the mod's own
             Tell.Now("Back at the last clear spot.");
             if (Guide.On) Guide.Begin(Guide.Target);
         }

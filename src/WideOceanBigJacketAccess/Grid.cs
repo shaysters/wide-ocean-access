@@ -133,7 +133,8 @@ namespace WideOceanBigJacketAccess
         }
 
         // Fills in Route. Works a few milliseconds a frame, so the game doesn't hitch.
-        public IEnumerator Find(Vector3 from, Vector3 goal, Func<Vector3, bool> there)
+        // "Barely" is the second best: taken when nothing better turns up soon after.
+        public IEnumerator Find(Vector3 from, Vector3 goal, Func<Vector3, bool> there, Func<Vector3, bool> barely = null)
         {
             var clock = Stopwatch.StartNew();
             var all = new Dictionary<long, Node>(4096);
@@ -141,7 +142,7 @@ namespace WideOceanBigJacketAccess
             if (!Ground(from, from.y, out Vector3 start)) start = from;
             var first = new Node { P = start, F = Away(start, goal) };
             all[Key(0, 0, start.y)] = first; open.Push(first);
-            Node best = first, end = null;
+            Node best = first, end = null, edge = null; int edgeAt = 0;
             float bestAway = Away(start, goal);
 
             bool dropped = false;
@@ -161,6 +162,8 @@ namespace WideOceanBigJacketAccess
                 float away = Away(n.P, goal);
                 if (away < bestAway) { bestAway = away; best = n; }
                 if (there(n.P)) { end = n; break; }
+                if (barely != null && (edge == null || away < Away(edge.P, goal)) && barely(n.P)) { if (edge == null) edgeAt = Looked; edge = n; }
+                if (edge != null && Looked - edgeAt > 300) break;
                 for (int dx = -1; dx <= 1; dx++)
                     for (int dz = -1; dz <= 1; dz++)
                     {
@@ -189,6 +192,7 @@ namespace WideOceanBigJacketAccess
                 if (clock.ElapsedMilliseconds > 6) { yield return null; clock = Stopwatch.StartNew(); }
             }
 
+            if (end == null) end = edge;
             Reached = end != null;
             var cells = new List<Node>();
             for (Node n = end ?? best; n != null; n = n.From) cells.Add(n);

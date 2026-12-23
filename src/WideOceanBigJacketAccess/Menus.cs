@@ -25,6 +25,9 @@ namespace WideOceanBigJacketAccess
         private BaseViewSelectable _item;
         private string _value;
         private int _settle;   // frames to wait for a new screen to fill in
+        private static Menus _me;   // the game can't find the mod's own objects by type
+
+        private void Awake() { _me = this; }
 
         private void Update()
         {
@@ -72,7 +75,7 @@ namespace WideOceanBigJacketAccess
         // What r repeats while a menu is open.
         public static string Focused()
         {
-            Menus m = FindObjectOfType<Menus>();
+            Menus m = _me;
             return m == null || m._item == null ? null : Describe(m._item, Value(m._item), true);
         }
 
@@ -84,7 +87,7 @@ namespace WideOceanBigJacketAccess
             string id = view.gameObject.name + " " + view.Key;
             if (Has(id, "chapter")) return Controls.F("Chapter select. Left and Right to browse, {interact} to start a chapter, {describe} to hear its picture, {back} to go back");
             if (Has(id, "option")) return Controls.F("Options. Up and Down to move, Left and Right to change, {back} to go back");
-            if (Has(id, "control")) return "Controls. " + (Controls.UsingPad ? Controls.F(PadControlsText) : ControlsText);
+            if (Has(id, "control")) return Controls.F("Controls. Left and Right switch between keyboard and controller, {back} to go back");
             if (Has(id, "credit")) return Controls.F("Credits. Left and Right for the next page, {back} to go back");
             if (context.name.StartsWith("MainMenu") || Has(context.name, "MainMenu")) return "Wide Ocean Big Jacket" + (Has(Application.productName, "demo") ? " demo" : "") + Controls.F(", title screen. Left and Right to move, {interact} to select");
             if (Has(id, "landing")) return Controls.F("Paused. Up and Down to move, {interact} to select, {back} to go on playing");
@@ -101,11 +104,38 @@ namespace WideOceanBigJacketAccess
             "Quick turn: hold the stick back and press {back} to turn around, or left or right for a smaller turn. Open the menu: {menu}; cancel: {back}. " +
             "For the mod's own buttons, press {help}";
 
+        // The Controls screen shows the keyboard or the controller; Left and Right switch.
+        private static bool IsControlsSwitch(BaseViewSelectable item) { return item is ToggleSwitchSelectable && item.name == "SetUpSelectable"; }
+
+        private static bool PadShown(BaseViewSelectable item)
+        {
+            BaseView view = item.GetComponentInParent<BaseView>();
+            return (view != null ? view.transform : item.transform.root).GetComponentsInChildren<Image>().Any(i => i.name == "Icon_Controller");
+        }
+
+        // The keys the game shows as a picture beside each line of its Controls screen.
+        private static string ControlKeys(BaseViewSelectable item)
+        {
+            if (!item.name.EndsWith("Info")) return null;
+            bool pad = PadShown(item);
+            switch (item.name)
+            {
+                case "MoveAndTurnInfo": return pad ? "the left stick or the d-pad" : "w, a, s and d, or the arrow keys";
+                case "InteractInfo": return pad ? Controls.F("{interact}", true) : "Space or e";
+                case "QuickTurnInfo": return pad ? Controls.F("hold the stick back and press {back}, or left or right for a smaller turn", true) : "tap s twice, or a or d twice for a smaller turn";
+                case "OpenMenuInfo": return pad ? Controls.F("{menu}", true) : "Escape";
+                default: return null;
+            }
+        }
+
         private static string Describe(BaseViewSelectable item, string value, bool full)
         {
             if (item == null) return null;
+            if (IsControlsSwitch(item)) return value;
             string label = Label(item);
             if (item is CarouselSelectable) return value;
+            // The one kind of option that Left and Right don't change.
+            if (item is ToggleSelectable) return label + ", " + value + Controls.F(". {interact} changes it");
             return value == null ? label : label + ", " + value;
         }
 
@@ -147,10 +177,11 @@ namespace WideOceanBigJacketAccess
                         return (at + 1) + " of " + of + (at == 0 ? ", slowest" : at == of - 1 ? ", fastest" : "");
                     }
                 case CarouselSelectable c: return Chapter(c);
+                case ToggleSwitchSelectable c when IsControlsSwitch(c): return PadShown(c) ? "Controller. " + Controls.F(PadControlsText, true) : "Keyboard. " + ControlsText;
                 case ToggleSwitchSelectable w: return ActiveText(Field<bool>(w, "_isToggled") ? Field<GameObject>(w, "_toggleObjTrue") : Field<GameObject>(w, "_toggleObjFalse"));
                 default:
                     if (item.GetType().Name == "DisplayCardSelectable") return Card(item);
-                    return null;
+                    return ControlKeys(item);
             }
         }
 

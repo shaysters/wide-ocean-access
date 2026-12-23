@@ -18,6 +18,11 @@ namespace WideOceanBigJacketAccess.Speech
         // Waits its turn. For things that happen by themselves (messages, statuses).
         public static void Queue(string text) { Out(text, false); }
 
+        // For the guide and for things coming into reach: at once, but never over the words that
+        // say who you are now. Those come once, and matter more than the next turn.
+        public static void Gently(string text) { Out(text, UnityEngine.Time.unscaledTime >= _whoTill); }
+
+        private static float _whoTill;
         private static float _lastAt = -10f;
 
         private static void Out(string text, bool interrupt)
@@ -27,8 +32,13 @@ namespace WideOceanBigJacketAccess.Speech
             // The same longer line twice in a row (two watchers noticing one change): once.
             if (!interrupt && text.Length > 15 && text == Last && UnityEngine.Time.unscaledTime - _lastAt < 1.5f) return;
             _lastAt = UnityEngine.Time.unscaledTime;
+            if (interrupt) _whoTill = 0f;
+            else if (text.StartsWith("You are ")) _whoTill = _lastAt + UnityEngine.Mathf.Clamp(text.Length / 15f, 1.5f, 5f);
             Last = text;
             Count++;
+#if DEV_TOOLS
+            Dev.TestDriver.Said(text, interrupt);
+#endif
             Recent.Add(text);
             if (Recent.Count > 300) Recent.RemoveAt(0);
             Plugin.Log.LogInfo((interrupt ? "SAY!: " : "SAY: ") + text);
