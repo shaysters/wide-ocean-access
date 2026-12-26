@@ -5,7 +5,7 @@ Wide Ocean Big Jacket Access is a mod that makes Wide Ocean Big Jacket, the camp
 It works with the full game and with the free demo. It speaks through NVDA, JAWS and other Windows screen readers, and falls back to Windows' built-in voices if no screen reader is running.
 
 - Join the Discord to chat, get help or report problems: <https://discord.gg/KNDXhztGGK>
-- Support shaysters on Ko-fi: <https://ko-fi.com/shaysters>
+- Support shaysters on Patreon: <https://patreon.com/ShayMods626>
 
 ## Requirements
 
