@@ -16,7 +16,7 @@ It works with the full game and with the free demo. It speaks through NVDA, JAWS
 
 1. Close the game if it's running.
 2. Download **WideOceanBigJacketAccessInstaller.exe** from the [latest release](https://github.com/shaysters/wide-ocean-access/releases/latest).
-3. Run it. It finds your Steam copies of the game and the demo by itself. If it can't, use the Browse button next to the game folder, and choose the folder that contains `Wide Ocean Big Jacket.exe` (or `Wide Ocean Big Jacket Demo.exe`).
+3. Run it. It finds the game and the demo by itself, from Steam, the itch app, Epic, GOG, the Xbox app or another store, and also if you unpacked them in your Downloads, Desktop or Documents folder or in a folder called Games. If it can't, use the Browse button next to the game folder, and choose the folder that contains `Wide Ocean Big Jacket.exe` (or `Wide Ocean Big Jacket Demo.exe`).
 4. Choose **Install**. The installer asks which key layout you want: **Standard**, or **Laptop** for keyboards without Page Up, Page Down, Home and End (see [Laptop key layout](#laptop-key-layout)). It also installs BepInEx, the mod loader the mod needs. To play both the game and the demo, install the mod in each.
 5. Start the game as usual. The mod says "Wide Ocean Big Jacket Access loaded", with its version.
 
@@ -24,7 +24,7 @@ If the installer won't start and mentions `VCRUNTIME140.dll`, install the [Micro
 
 ### Copies from other stores
 
-The mod doesn't depend on Steam, so Windows copies from other stores, such as itch.io, should work the same. So far only the Steam copies have been tested. For any other copy, use the Browse button and choose the folder with the game's `.exe` file. If you use the itch app, that folder is inside `%APPDATA%\itch\apps`. Please say on the Discord how it went.
+The mod doesn't depend on Steam, so Windows copies from other stores, such as itch.io, should work the same. So far only the Steam copies have been tested. If the installer doesn't find your copy, use the Browse button and choose the folder with the game's `.exe` file. If you use the itch app, that folder is inside `%APPDATA%\itch\apps`. Please say on the Discord how it went.
 
 ### Updating and uninstalling
 

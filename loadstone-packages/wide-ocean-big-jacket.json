@@ -15,6 +15,10 @@
         "name": "demo"
       }
     ],
+    "standalone": {
+      "searchDownloads": true,
+      "searchStores": true
+    },
     "markers": [
       "Wide Ocean Big Jacket.exe",
       "Wide Ocean Big Jacket Demo.exe"
