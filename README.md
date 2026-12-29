@@ -49,7 +49,12 @@ To uninstall a manual install, delete the `BepInEx\plugins\WideOceanBigJacketAcc
 The story is told in short chapters. In most of them you walk around a small place and talk to people; in a few you sit still and look from one person to the next. You often change character between chapters, and sometimes within one. The mod says who you are.
 
 - **A new place:** when you can move, you hear a description of the place and what's around you: "Around you: Brad, ahead, 4 metres; Picnic table, 2 o'clock, 7 metres". Directions are like a clock: 12 is ahead, 3 is right, 6 is behind you. When the story adds something new, you hear that too.
-- **What's around you:** Page Down and Page Up go through the people, things and goals near you, nearest first, without moving. Control with Page Down and Page Up picks a category: everything to do, people, things, goals or scenery. Scenery, such as the trailer or the picnic table, has its own list only, since there's nothing to use there; it's for knowing what's around. x describes what you picked.
+- **What's around you:** go through the people, things and goals near you, nearest first, without moving. The categories are everything to do, people, things, goals and scenery. Scenery, such as the trailer or the picnic table, has its own list only, since there's nothing to use there; it's for knowing what's around.
+  - Page Down: next.
+  - Page Up: previous.
+  - Ctrl+Page Down: next category.
+  - Ctrl+Page Up: previous category.
+  - x: describe what you picked.
 - **The guide:** press g to be led to what you picked, or to the nearest thing that matters. You do the walking. Beeps come from the direction of the next point on the way. A bright double tone means you face it, so walk; a plain beep on your left or right means turn that way; a low beep means it's behind you. Two rising notes mean you've reached a point where the way bends, and the mod says the new direction. Three rising notes mean you've arrived. If you leave the way, the guide finds a new one from where you are. When something comes into reach where the guide leads, turning and walking stop there by themselves; let go of the key, or keep holding it for a moment, to go on.
 - **Just out of reach:** if you turn or walk past something, or stand right at it but face another way, press Space and the mod says where it is. Press / to face it.
 - **Auto-walk:** Shift+g walks you to what you picked, or to the nearest thing that matters, along the same way the guide would take. You hear "Walking to" and then what's in reach when you get there. Any walking or turning key, Escape, or Shift+g again stops it, and so does anyone starting to talk. Opening the mod settings or the pause menu only holds it up until you close them.
@@ -58,15 +63,18 @@ The story is told in short chapters. In most of them you walk around a small pla
 - **Interacting:** when something is in reach, its name is read. Press Space.
 - **Dialogue:** each line is read as it appears, with the speaker's name when the speaker changes. The first time you meet someone, they're described after their first line.
   - Space: go on.
-  - Comma and period: go back and forth through earlier lines.
+  - , (comma): earlier line.
+  - . (period): later line.
 - **Sitting scenes:**
-  - Left and Right: look at the next person or thing. What they're doing is described.
+  - Left: look at the next person or thing to the left. What they're doing is described.
+  - Right: look at the next person or thing to the right.
   - Space: talk.
 - **Birdwatching:** in the canyon, a tone leads you to the nearest bird you haven't spotted yet. It comes from the side the bird is on, its pitch is higher when the bird is higher up and lower when it's lower down, and it beeps faster as you get closer. When the bird is right in the middle, the tone changes. Then you hear a chime and the bird's name.
   - Space: raise the binoculars, when nothing is in reach.
   - Arrow keys: follow the tone.
   - Space, after the chime: hear Cloanne's notes about the bird.
-  - Page Down and Page Up: choose another bird.
+  - Page Down: next bird.
+  - Page Up: previous bird.
   - z or r: hear its direction in words.
   - Escape, or Space with nothing in view: put the binoculars down.
 - **Chapters:** the chapter list reads each title, and x describes the chapter's picture.
@@ -77,23 +85,30 @@ If you don't know what to do, press i. It says what the chapter wants from you, 
 
 | Key | What it does |
 |---|---|
-| Up and Down, or w and s | Walk (the game's own keys). |
-| Left and Right, or a and d | Turn, or look at the next thing in sitting scenes (the game's own keys). |
+| Up, or w | Walk forward (the game's own keys). |
+| Down, or s | Walk back (the game's own keys). |
+| Left, or a | Turn left. In sitting scenes, look at the next thing that way (the game's own keys). |
+| Right, or d | Turn right. In sitting scenes, look at the next thing that way (the game's own keys). |
 | Down, twice quickly | Turn around (the game's own key). |
 | Space or e | Interact, select, next line (the game's own keys). |
 | Escape | Pause menu, or back (the game's own key). |
-| Page Down and Page Up | What's around you: next and previous. With the binoculars: choose a bird. |
-| Ctrl+Page Down and Ctrl+Page Up, or ] and [ | Change the category. |
+| Page Down | What's around you: next. With the binoculars: next bird. |
+| Page Up | What's around you: previous. With the binoculars: previous bird. |
+| Ctrl+Page Down | Next category. |
+| Ctrl+Page Up | Previous category. |
+| ] (right bracket) | Next category, the same as Ctrl+Page Down. |
+| [ (left bracket) | Previous category, the same as Ctrl+Page Up. |
 | g | Guide to what you picked, on or off. |
 | Shift+g | Auto-walk to what you picked; any walking key stops it. |
-| / | Face what you picked, or the next point of the guide. |
+| / (slash) | Face what you picked, or the next point of the guide. |
 | z | Where am I: who you are, the place, which way you face, and what's in reach. |
 | i | What to do here. |
 | x | Describe what you picked, whoever is speaking, or a chapter's picture. |
 | Shift+x | Describe the place. |
 | Backspace | Go back to the last clear spot. |
 | r | Repeat. |
-| , and . | Earlier and later dialogue. |
+| , (comma) | Earlier dialogue. |
+| . (period) | Later dialogue. |
 | m | Open or close the mod's settings. |
 | h | Hear the list of keys. |
 
@@ -103,9 +118,12 @@ For keyboards without Page Up, Page Down, Home and End, choose the laptop layout
 
 | Key | What it does |
 |---|---|
-| ' (apostrophe) and ; (semicolon) | What's around you: next and previous. With the binoculars: choose a bird. |
-| ] and [ | Change the category. |
-| Ctrl+Down and Ctrl+Up | In the settings list and the sound glossary: jump to the end and the start. |
+| ' (apostrophe) | What's around you: next. With the binoculars: next bird. |
+| ; (semicolon) | What's around you: previous. With the binoculars: previous bird. |
+| ] (right bracket) | Next category. |
+| [ (left bracket) | Previous category. |
+| Ctrl+Down | In the settings list and the sound glossary: jump to the end. |
+| Ctrl+Up | In the settings list and the sound glossary: jump to the start. |
 
 Every other key stays the same. The keys of both layouts work in either one; the layout decides which keys the mod's tips, hints and help name.
 
@@ -119,8 +137,10 @@ Everything works with a controller too: Xbox controllers, and PlayStation contro
 | A | Cross | Interact, select, next line (the game's own). |
 | B | Circle | Back (the game's own). |
 | Menu | Options | Pause menu (the game's own). |
-| RB and LB | R1 and L1 | What's around you: next and previous. In a conversation: later and earlier lines. With the binoculars: choose a bird. |
-| LT plus RB or LB | L2 plus R1 or L1 | Change the category. |
+| RB | R1 | What's around you: next. In a conversation: later lines. With the binoculars: next bird. |
+| LB | L1 | What's around you: previous. In a conversation: earlier lines. With the binoculars: previous bird. |
+| LT plus RB | L2 plus R1 | Next category. |
+| LT plus LB | L2 plus L1 | Previous category. |
 | Y | Triangle | Guide to what you picked, on or off. |
 | LT plus Y | L2 plus Triangle | Auto-walk; moving the stick stops it. |
 | X | Square | Describe what you picked, or whoever is speaking. |
@@ -141,7 +161,8 @@ The mod tells Xbox and PlayStation controllers apart by their names. A PlayStati
 
 Press **m** to open the settings.
 
-- Up and Down: move.
+- Up: previous setting.
+- Down: next setting.
 - Enter, Space, Left or Right: change a setting.
 - Escape or **m**: close the list.
 
@@ -165,7 +186,8 @@ The game is paused while the list is open. Changes are saved immediately.
 Near the end of the settings list, **Sound glossary** lets you hear each of the mod's sounds and what it means.
 
 - Enter, or A on a controller: open it.
-- Up and Down: go through the sounds. Each one plays as it's read.
+- Up: previous sound. Each one plays as it's read.
+- Down: next sound.
 - Enter or Space: play it again.
 - Escape or Left, or B on a controller: go back to the settings.
 
