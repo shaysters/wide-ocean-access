@@ -56,9 +56,19 @@ The story is told in short chapters. In most of them you walk around a small pla
 - **A quicker way to turn:** slash turns you to face the next point, or what you picked.
 - **Walking into something:** you hear a thud, what's in the way and which side is clear. If you ever get stuck, Backspace puts you back at the last spot where you walked freely.
 - **Interacting:** when something is in reach, its name is read. Press Space.
-- **Dialogue:** each line is read as it appears, with the speaker's name when the speaker changes. The first time you meet someone, they're described after their first line. Space goes on; comma and period go back and forth through earlier lines.
-- **Sitting scenes:** Left and Right look at the next person or thing, and what they're doing is described. Space talks.
-- **Birdwatching:** in the canyon, Space raises the binoculars when nothing is in reach. A tone leads you to the nearest bird you haven't spotted yet. Follow it with the arrow keys: it comes from the side the bird is on, its pitch is higher when the bird is higher up and lower when it's lower down, and it beeps faster as you get closer. When the bird is right in the middle, the tone changes. Then you hear a chime and the bird's name; press Space, and Cloanne's notes about it are read. Page Down and Page Up choose another bird, and z or r says its direction in words. Space with nothing in view, or Escape, puts the binoculars down.
+- **Dialogue:** each line is read as it appears, with the speaker's name when the speaker changes. The first time you meet someone, they're described after their first line.
+  - Space: go on.
+  - Comma and period: go back and forth through earlier lines.
+- **Sitting scenes:**
+  - Left and Right: look at the next person or thing. What they're doing is described.
+  - Space: talk.
+- **Birdwatching:** in the canyon, a tone leads you to the nearest bird you haven't spotted yet. It comes from the side the bird is on, its pitch is higher when the bird is higher up and lower when it's lower down, and it beeps faster as you get closer. When the bird is right in the middle, the tone changes. Then you hear a chime and the bird's name.
+  - Space: raise the binoculars, when nothing is in reach.
+  - Arrow keys: follow the tone.
+  - Space, after the chime: hear Cloanne's notes about the bird.
+  - Page Down and Page Up: choose another bird.
+  - z or r: hear its direction in words.
+  - Escape, or Space with nothing in view: put the binoculars down.
 - **Chapters:** the chapter list reads each title, and x describes the chapter's picture.
 
 If you don't know what to do, press i. It says what the chapter wants from you, and lists what you can interact with right now.
@@ -129,7 +139,13 @@ The mod tells Xbox and PlayStation controllers apart by their names. A PlayStati
 
 ## Settings
 
-Press **m**. Up and Down move. Enter, Space, Left or Right changes a setting. Escape or **m** closes the list. The game is paused while the list is open. Changes are saved immediately.
+Press **m** to open the settings.
+
+- Up and Down: move.
+- Enter, Space, Left or Right: change a setting.
+- Escape or **m**: close the list.
+
+The game is paused while the list is open. Changes are saved immediately.
 
 - **Describe each new place** (on).
 - **Describe characters when you first meet them** (on).
@@ -146,7 +162,12 @@ Press **m**. Up and Down move. Enter, Space, Left or Right changes a setting. Es
 
 ### Sound glossary
 
-Near the end of the settings list, **Sound glossary** lets you hear each of the mod's sounds and what it means. Press Enter (A on a controller) to open it. Up and Down go through the sounds, and each one plays as it's read. Enter or Space plays it again, and Escape or Left (B) goes back to the settings.
+Near the end of the settings list, **Sound glossary** lets you hear each of the mod's sounds and what it means.
+
+- Enter, or A on a controller: open it.
+- Up and Down: go through the sounds. Each one plays as it's read.
+- Enter or Space: play it again.
+- Escape or Left, or B on a controller: go back to the settings.
 
 - **Guide beacon, to one side:** a bright double beep from your left or right. The next point on the guide's way is ahead of you, on that side.
 - **Guide beacon, straight on:** a short, high tick. You're facing the next point.
