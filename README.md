@@ -174,6 +174,8 @@ This project was developed by [shaysters](https://github.com/shaysters). A lot o
 
 Wide Ocean Big Jacket is made by Turnfollow. This mod isn't affiliated with or endorsed by Turnfollow.
 
+The mod is under the [MIT license](https://github.com/shaysters/wide-ocean-access/blob/main/LICENSE): you may use, change and share it, as long as the copyright notice and the license stay with it. Parts made by other people, such as Prism, keep their own licenses.
+
 ## For developers
 
 Build instructions and how the mod works are in [DEVELOPING.md](DEVELOPING.md).
